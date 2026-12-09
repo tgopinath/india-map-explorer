@@ -24,7 +24,7 @@
   --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
 
   --radius-card: 1.5rem;
-  --shadow-card: 0 2px 0 rgba(31, 42, 68, 0.04), 0 8px 24px -12px rgba(31, 42, 68, 0.18);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(31, 42, 68, 0.05), 0 2px 0 rgba(31, 42, 68, 0.04), 0 12px 28px -14px rgba(31, 42, 68, 0.24);
   --shadow-pop: 0 4px 0 rgba(31, 42, 68, 0.12);
 
   --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -54,10 +54,111 @@
 html {
   -webkit-tap-highlight-color: transparent;
 }
+html { overflow-x: clip; }
 body {
-  background: var(--color-bg);
+  background:
+    radial-gradient(900px 480px at 0% -8%, #e3ecfd 0%, transparent 62%),
+    radial-gradient(760px 420px at 104% 4%, #fff1d2 0%, transparent 58%),
+    radial-gradient(800px 520px at 50% 112%, #dff4ea 0%, transparent 60%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+/* Explorer's ground: faint map-paper graticule with tiny doodles (compass star, plane, pin, waves) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2'%3E%3Cpath d='M44 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z' stroke='%23b9cdf6'/%3E%3Cpath d='M236 64l22-8-6 6 14 10-4 3-14-7-6 8-4-1 3-9-9-3z' stroke='%23ffcf87'/%3E%3Cpath d='M92 236c0-8 6-13 12-13s12 5 12 13c0 9-12 21-12 21s-12-12-12-21z' stroke='%23ffb69a'/%3E%3Ccircle cx='104' cy='236' r='3.5' stroke='%23ffb69a'/%3E%3Cpath d='M214 248q8-7 16 0t16 0t16 0' stroke='%23a9dcc5'/%3E%3Ccircle cx='170' cy='150' r='2.5' fill='%23c6d6f7' stroke='none'/%3E%3Ccircle cx='288' cy='186' r='2' fill='%23ffd9a0' stroke='none'/%3E%3C/svg%3E"),
+    linear-gradient(rgba(53, 106, 230, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(53, 106, 230, 0.045) 1px, transparent 1px);
+  background-size: 320px 320px, 40px 40px, 40px 40px;
+}
+html:is(.k-android, .k-ios) body::before { display: none; }
+
+/* ---------- Polish: springy presses, answer feedback, rewards, page entrance ---------- */
+.btn-spring { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); transition-duration: 220ms; }
+.btn-spring:active { transition-duration: 60ms; }
+.choice-3d {
+  box-shadow: 0 3px 0 #e3e8f2, 0 8px 16px -12px rgba(31, 42, 68, 0.3);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.choice-3d:not(:disabled):hover { transform: translateY(-2px); }
+.choice-3d:not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 #e3e8f2; transition-duration: 60ms; }
+.choice-3d.is-right {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  box-shadow: 0 0 0 4px rgba(54, 179, 126, 0.22), 0 4px 0 #268a5f, 0 12px 22px -10px rgba(38, 138, 95, 0.6);
+  animation: correct-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.choice-3d.is-wrong { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.14), 0 3px 0 #f3b5b7; }
+@keyframes correct-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.05) rotate(-1deg); }
+  70% { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+/* home hero: sky gradient, soft sun glow and drifting cloud puffs behind the globe */
+.hero-sky {
+  isolation: isolate;
+  background-image:
+    radial-gradient(420px 260px at 92% 8%, rgba(255, 200, 87, 0.35), transparent 60%),
+    radial-gradient(520px 320px at 0% 100%, rgba(120, 170, 255, 0.45), transparent 65%),
+    linear-gradient(160deg, #4b7ff0 0%, #356ae6 45%, #2a58cf 100%);
+}
+.hero-sky::before, .hero-sky::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: 40px -14px 0 6px rgba(255, 255, 255, 0.13), 86px 2px 0 -4px rgba(255, 255, 255, 0.13);
+}
+.hero-sky::before { width: 90px; height: 34px; left: 6%; bottom: 18px; animation: cloud-drift 18s ease-in-out infinite; }
+.hero-sky::after { width: 70px; height: 26px; right: 30%; top: 22px; animation: cloud-drift 22s ease-in-out -6s infinite reverse; }
+@keyframes cloud-drift { 50% { transform: translateX(26px); } }
+/* glossy highlight on the colourful feature banners */
+.banner-gloss { position: relative; isolation: isolate; }
+.banner-gloss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 50%), radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.2), transparent 60%);
+}
+/* glossy progress fill */
+.pbar > div { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.08); }
+/* results: slow sunburst + stars that pop in one by one */
+.rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 200, 87, 0.22) 0 12deg, transparent 12deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 22%, transparent 68%);
+  mask: radial-gradient(circle, #000 22%, transparent 68%);
+  animation: rays-spin 26s linear infinite;
+}
+@keyframes rays-spin { to { transform: rotate(1turn); } }
+.result-card > :not(.rays) { position: relative; }
+.stars-pop svg { animation: star-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.stars-pop svg:nth-child(2) { animation-delay: 0.18s; }
+.stars-pop svg:nth-child(3) { animation-delay: 0.36s; }
+.stars-pop svg.fill-secondary { filter: drop-shadow(0 3px 4px rgba(229, 161, 0, 0.45)); }
+@keyframes star-pop {
+  0% { transform: scale(0) rotate(-40deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+/* each page rises in (src/app/template.tsx); opacity/translate only, and no fill afterwards so fixed children are unaffected */
+.page-enter { animation: page-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rays, .page-enter, .stars-pop svg, .choice-3d.is-right, .hero-sky::before, .hero-sky::after { animation: none; }
 }
 
 h1, h2, h3, .font-display {

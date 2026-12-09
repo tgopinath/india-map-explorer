@@ -376,7 +376,7 @@ export default function GlobeView({
         role="application"
         aria-label={`${ariaLabel}. Drag to spin, pinch or use plus and minus to zoom, arrow keys to turn, Enter to pick the country in the middle.`}
         tabIndex={0}
-        className="block size-full cursor-grab touch-none outline-none focus-visible:ring-4 focus-visible:ring-primary/40 active:cursor-grabbing"
+        className="absolute inset-0 block size-full cursor-grab touch-none outline-none focus-visible:ring-4 focus-visible:ring-primary/40 active:cursor-grabbing"
         style={{ width: size.w, height: size.h }}
         onPointerDown={onDown}
         onPointerMove={onMove}

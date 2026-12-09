@@ -193,8 +193,8 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
       </div>
       <ProgressBar value={i / qs.length} />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="order-2 lg:order-1">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-2 min-w-0 lg:order-1">
           {q.map === "none" ? (
             q.kind === "mcq" && q.image ? (
               <Photo id={q.image} alt="Picture for this question" ratio="aspect-[4/3]" credit={answered} />
@@ -234,7 +234,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
           )}
         </div>
 
-        <div className="order-1 space-y-3 lg:order-2">
+        <div className="order-1 min-w-0 space-y-3 lg:order-2">
           <Card className="space-y-4">
             <div className="flex items-start gap-2">
               <h2 className="flex flex-1 items-start gap-2 text-2xl font-extrabold leading-snug">
@@ -272,11 +272,11 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
                       type="button"
                       disabled={answered}
                       onClick={() => answer(o)}
-                      className={`flex flex-1 items-center justify-between rounded-2xl border-2 px-4 py-3 text-left font-display text-lg font-bold transition ${
+                      className={`choice-3d flex min-h-12 min-w-0 flex-1 items-center justify-between rounded-2xl border-2 px-4 py-3 text-left font-display text-lg font-bold ${
                         state === "right"
-                          ? "border-success bg-success text-white"
+                          ? "is-right border-success bg-success text-white"
                           : state === "wrong"
-                            ? "animate-shake border-danger bg-danger-soft text-[#a8262b]"
+                            ? "is-wrong animate-shake border-danger bg-danger-soft text-[#a8262b]"
                             : "border-line bg-white hover:border-primary hover:bg-primary-soft disabled:opacity-60"
                       }`}
                     >
@@ -321,11 +321,12 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
 export function Results({ r, onRetry, backHref, backLabel }: { r: RunResult; onRetry: () => void; backHref: string; backLabel: string }) {
   const msg = r.stars === 3 ? "Amazing! You're a geography star!" : r.stars === 2 ? "Great job! Keep exploring!" : "Good try! Practice makes perfect.";
   return (
-    <Card className="mx-auto max-w-xl animate-pop space-y-5 text-center">
-      <Mascot mood={r.stars >= 2 ? "cheer" : "happy"} size={120} className="mx-auto" />
+    <Card className="result-card relative mx-auto max-w-xl animate-pop space-y-5 overflow-hidden text-center">
+      {r.stars > 0 && <div className="rays pointer-events-none absolute left-1/2 top-[-60px] -ml-[150px] size-[300px] rounded-full" aria-hidden />}
+      <Mascot mood={r.stars >= 2 ? "cheer" : "happy"} size={120} className="relative mx-auto" />
       <div>
         <h2 className="text-3xl font-extrabold">{msg}</h2>
-        <div className="mt-2 flex justify-center">
+        <div className="stars-pop mt-2 flex justify-center">
           <Stars count={r.stars} size="size-11" />
         </div>
       </div>

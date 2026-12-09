@@ -10,16 +10,16 @@ import { useProgress } from "@/lib/progress";
 type Tone = "primary" | "secondary" | "success" | "accent" | "ghost" | "white";
 
 const TONES: Record<Tone, string> = {
-  primary: "bg-primary text-white shadow-[0_4px_0_#2450bd] hover:bg-[#3d74f0]",
-  secondary: "bg-secondary text-ink shadow-[0_4px_0_#d9a43a] hover:bg-[#ffd06e]",
-  success: "bg-success text-white shadow-[0_4px_0_#268a5f] hover:bg-[#3dc289]",
-  accent: "bg-accent text-white shadow-[0_4px_0_#d96a3e] hover:bg-[#ff9a70]",
-  white: "bg-white text-ink shadow-[0_4px_0_#d5dcea] hover:bg-primary-soft",
+  primary: "bg-primary bg-[linear-gradient(180deg,#5584f2_0%,#356ae6_55%,#2f61dc_100%)] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.25),0_4px_0_#2450bd,0_10px_18px_-8px_rgba(36,80,189,0.55)] hover:brightness-110",
+  secondary: "bg-secondary bg-[linear-gradient(180deg,#ffd77f_0%,#ffc857_60%,#ffbf45_100%)] text-ink shadow-[inset_0_2px_0_rgba(255,255,255,0.45),0_4px_0_#d9a43a,0_10px_18px_-8px_rgba(217,164,58,0.55)] hover:brightness-105",
+  success: "bg-success bg-[linear-gradient(180deg,#4fc893_0%,#36b37e_60%,#2fa572_100%)] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.25),0_4px_0_#268a5f,0_10px_18px_-8px_rgba(38,138,95,0.5)] hover:brightness-110",
+  accent: "bg-accent bg-[linear-gradient(180deg,#ffa47f_0%,#ff8b5c_60%,#f97f4f_100%)] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.25),0_4px_0_#d96a3e,0_10px_18px_-8px_rgba(217,106,62,0.5)] hover:brightness-110",
+  white: "bg-white bg-[linear-gradient(180deg,#ffffff_0%,#f6f8fd_100%)] text-ink shadow-[inset_0_1px_0_#fff,0_4px_0_#d5dcea,0_10px_18px_-10px_rgba(31,42,68,0.3)] hover:bg-primary-soft hover:bg-none",
   ghost: "bg-transparent text-primary hover:bg-primary-soft",
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-display text-lg font-bold leading-none transition active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-45";
+  "btn-spring inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-5 py-3 font-display text-lg font-bold leading-none transition hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-45";
 
 export function Button({ tone = "primary", className = "", ...rest }: ComponentProps<"button"> & { tone?: Tone }) {
   return <button type="button" className={`${base} ${TONES[tone]} ${className}`} {...rest} />;
@@ -145,7 +145,7 @@ export function DataStatusBadge({ status, issues = [], full = false }: { status:
       </button>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-60 rounded-2xl bg-ink px-3 py-2 text-sm font-semibold leading-snug text-white shadow-lg transition ${
+        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-60 max-w-[calc(100vw-9.5rem)] rounded-2xl bg-ink px-3 py-2 text-sm font-semibold leading-snug text-white shadow-lg transition ${
           open ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
         }`}
       >
@@ -158,7 +158,7 @@ export function DataStatusBadge({ status, issues = [], full = false }: { status:
 
 export function ProgressBar({ value, tone = "bg-primary", className = "" }: { value: number; tone?: string; className?: string }) {
   return (
-    <div className={`h-3 overflow-hidden rounded-full bg-line ${className}`}>
+    <div className={`pbar h-3 overflow-hidden rounded-full bg-line ${className}`}>
       <div className={`h-full rounded-full ${tone} transition-[width] duration-500`} style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} />
     </div>
   );
