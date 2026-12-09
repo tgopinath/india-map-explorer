@@ -32,7 +32,7 @@ export default function PuzzleHub() {
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
         <div className="relative">
-          <Link href={`/puzzle/${PILOT_STATE}`} className="flex h-full items-center gap-4 rounded-[2rem] bg-accent p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <Link href={`/puzzle/${PILOT_STATE}`} className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-accent p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
             <div className="flex shrink-0 items-center">
               <div className="rounded-3xl bg-white p-1.5 shadow-sm">
                 <DistrictPreview stateId={pilot.id} fills={DISTRICT_FILLS} size={80} />
@@ -48,7 +48,7 @@ export default function PuzzleHub() {
           <SpeakButton label="Hear Tamil Nadu puzzle" onSpeak={() => sayState(PILOT_STATE)} tone="white" className="absolute right-4 top-4" />
         </div>
         <div className="relative">
-          <Link href="/puzzle/india" className="flex h-full items-center gap-4 rounded-[2rem] bg-primary p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <Link href="/puzzle/india" className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-primary p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
             <div className="grid shrink-0 place-items-center rounded-3xl bg-white p-2 shadow-sm">
               {india.features ? <IndiaColoured features={india.features} fills={STATE_FILLS} size={80} /> : <div className="h-[90px] w-20" />}
             </div>
@@ -97,7 +97,7 @@ export default function PuzzleHub() {
         items={STATES.filter((s) => s.id !== PILOT_STATE)}
         initial={6}
         noun="state puzzles"
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         render={(s) => (
           <div key={s.id} className="relative transition hover:z-20 hover:-translate-y-0.5">
             <Link href={`/puzzle/${s.id}`} className="flex h-full items-center gap-4 rounded-3xl bg-white p-3 pr-16 shadow-[var(--shadow-card)]">
@@ -110,7 +110,7 @@ export default function PuzzleHub() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-bold leading-tight">{s.name}</h3>
+                <h3 className="text-lg font-bold leading-tight [overflow-wrap:anywhere]">{s.name}</h3>
                 <TamilName text={s.ta?.name} className="text-sm font-semibold text-primary" />
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-ink-soft">{districtsLabel(s.districtCount)}</span>

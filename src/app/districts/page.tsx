@@ -45,7 +45,7 @@ export default function DistrictsHome() {
       <div className="relative mb-6">
       <Link
         href={`/districts/${pilot.id}`}
-        className="flex flex-col gap-4 overflow-hidden rounded-[2rem] bg-secondary p-6 pr-20 shadow-[var(--shadow-card)] transition hover:-translate-y-1 sm:flex-row sm:items-center"
+        className="flex flex-col gap-4 banner-gloss overflow-hidden rounded-[2rem] bg-secondary p-6 pr-20 shadow-[var(--shadow-card)] transition hover:-translate-y-1 sm:flex-row sm:items-center"
       >
         <div className="flex items-center gap-2">
           <div className="rounded-3xl bg-white p-2 shadow-sm">

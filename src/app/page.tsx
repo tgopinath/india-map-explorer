@@ -39,7 +39,7 @@ export default function Home() {
   return (
     <div className="space-y-7">
       {/* Hero with a live globe */}
-      <section className="relative grid items-center gap-4 overflow-hidden rounded-[2rem] bg-primary px-6 py-7 text-white md:grid-cols-[1fr_1.05fr] sm:px-10">
+      <section className="hero-sky relative grid items-center gap-4 overflow-hidden rounded-[2rem] bg-primary px-6 py-7 text-white shadow-[0_18px_40px_-18px_rgba(36,80,189,0.6)] md:grid-cols-[1fr_1.05fr] sm:px-10">
         <div className="relative z-10">
           <p className="font-display text-lg font-semibold text-secondary">{greeting}</p>
           <h1 className="mt-1 text-4xl font-extrabold leading-tight sm:text-5xl">Map Explorer</h1>

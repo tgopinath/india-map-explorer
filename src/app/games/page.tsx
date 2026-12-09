@@ -45,7 +45,7 @@ export default function GamesHub() {
 
       <Link
         href="/games/daily"
-        className="flex flex-wrap items-center gap-4 rounded-[2rem] bg-secondary p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1"
+        className="flex flex-wrap items-center gap-4 banner-gloss rounded-[2rem] bg-secondary p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1"
       >
         <span className="grid size-16 place-items-center rounded-2xl bg-white">
           <CalendarCheck className="size-9 text-[#b47c00]" />

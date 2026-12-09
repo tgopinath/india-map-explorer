@@ -254,7 +254,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
   // ---------- Setup ----------
   if (phase === "setup") {
     return (
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <MapView
           features={features}
           fillFor={fillFor}
