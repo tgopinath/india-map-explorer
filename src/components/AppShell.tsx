@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Award, BookOpen, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Map as MapIcon, MoreHorizontal, Puzzle, Trophy, Users, Utensils, Volume2, VolumeX, X } from "lucide-react";
 import { actions, BADGES, onBadgeEarned, useProgress } from "@/lib/progress";
 import { startSync } from "@/lib/sync";
+import { startBaniantree } from "@/lib/baniantree";
 import { celebrate } from "@/lib/celebrate";
 import { announceTap, hasTamilVoice, speak, stopSpeaking } from "@/lib/speech";
 import { Mascot } from "./Mascot";
@@ -104,6 +105,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => startSync(), []);
+  useEffect(() => startBaniantree(), []);
 
   // Read out whatever is tapped, for children who can't read yet.
   useEffect(() => {

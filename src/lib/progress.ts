@@ -307,6 +307,42 @@ export const actions = {
   reset() {
     write(emptyProgress());
   },
+  /** Merge the Baniantree account snapshot (src/lib/baniantree.ts): only ever raises local progress. */
+  mergeAccount(d: { points?: unknown; streakBest?: unknown; badges?: unknown; quizBest?: unknown }) {
+    const p: Progress = structuredClone(read());
+    let changed = false;
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+    if (num(d.points) > p.points) {
+      p.points = num(d.points);
+      changed = true;
+    }
+    if (num(d.streakBest) > p.streak.best) {
+      p.streak.best = num(d.streakBest);
+      changed = true;
+    }
+    if (Array.isArray(d.badges)) {
+      for (const id of d.badges) {
+        if (typeof id === "string" && BADGES.some((b) => b.id === id) && !p.badges[id]) {
+          p.badges[id] = new Date().toISOString();
+          changed = true;
+        }
+      }
+    }
+    if (d.quizBest && typeof d.quizBest === "object") {
+      for (const l of ["beginner", "intermediate", "advanced"] as QuizLevel[]) {
+        const q = (d.quizBest as Record<string, { stars?: unknown; score?: unknown } | undefined>)[l];
+        if (!q) continue;
+        const cur = p.quizBest[l];
+        const stars = Math.max(cur?.stars ?? 0, Math.min(3, num(q.stars)));
+        const score = Math.max(cur?.score ?? 0, num(q.score));
+        if (stars !== (cur?.stars ?? 0) || score !== (cur?.score ?? 0)) {
+          p.quizBest[l] = { stars, score };
+          changed = true;
+        }
+      }
+    }
+    if (changed) write(p);
+  },
 };
 
 // ---------- Badges & levels ----------

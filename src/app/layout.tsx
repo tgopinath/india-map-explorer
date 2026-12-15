@@ -34,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Script src="/m3/kolam-m3.js" strategy="beforeInteractive" />
         <Script src="/ios/kolam-ios.js" strategy="beforeInteractive" />
+        {/* Baniantree account SDK (games.baniantreee.com); optional, see src/lib/baniantree.ts */}
+        <script async id="btsdk" src="https://games.baniantreee.com/sdk/baniantree.js" />
         <AppShell>{children}</AppShell>
       </body>
     </html>
