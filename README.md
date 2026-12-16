@@ -74,6 +74,10 @@ State-level content (capitals, languages, places, facts) lives in `src/data/stat
 
 Every tap is read aloud slowly (button, card or map region), names and facts are spoken in English or Tamil (switch in the sidebar), and long lists show a few items with a **More** button.
 
+## Offline play
+
+A hand-written service worker (`public/sw.js`, registered in `AppShell` via `src/lib/offline.ts`) keeps every page the child opens, the Next.js script files, the map data and any Wikimedia photo already seen. Pages are network first, so online users always get the latest version. In **Parent Corner → Play offline**, **Save for offline** stores every page in one go (all states, district maps, puzzles, games, continents, landmarks and countries, about 480 files). Street View and satellite maps still need internet. `src/app/manifest.ts` makes the web app installable.
+
 ## Progress and privacy
 
 Progress is stored in the browser (`localStorage`). No names, emails, photos or locations are collected. Optional cloud backup: create a Supabase project, run `supabase/schema.sql` and `supabase/seed.sql` (`npm run seed:sql` regenerates it), and set the variables from `.env.example`. Progress is then upserted under a random device id. Tighten the RLS policies (e.g. anonymous auth) before using it beyond a pilot.

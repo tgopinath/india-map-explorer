@@ -7,6 +7,7 @@ import { Award, BookOpen, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Map 
 import { actions, BADGES, onBadgeEarned, useProgress } from "@/lib/progress";
 import { startSync } from "@/lib/sync";
 import { startBaniantree } from "@/lib/baniantree";
+import { registerOffline } from "@/lib/offline";
 import { celebrate } from "@/lib/celebrate";
 import { announceTap, hasTamilVoice, speak, stopSpeaking } from "@/lib/speech";
 import { Mascot } from "./Mascot";
@@ -106,6 +107,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => startSync(), []);
   useEffect(() => startBaniantree(), []);
+  useEffect(() => registerOffline(), []);
 
   // Read out whatever is tapped, for children who can't read yet.
   useEffect(() => {

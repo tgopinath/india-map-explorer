@@ -8,6 +8,7 @@ import { countryName } from "@/lib/world";
 import { actions, useProgress, type Progress, type QuizLevel } from "@/lib/progress";
 import { syncEnabled } from "@/lib/sync";
 import { missionState } from "@/lib/missions";
+import { OfflineCard } from "@/components/OfflineCard";
 
 function labelFor(key: string) {
   const [kind, a, b] = key.split(":");
@@ -237,6 +238,8 @@ export default function ParentPage() {
           Needs update: {STATES.filter((s) => s.dataStatus === "issues").map((s) => `${s.name} — ${s.issues.join(" ")}`).join(" ") || "none"}
         </p>
       </Card>
+
+      <OfflineCard />
 
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div>
