@@ -34,7 +34,12 @@ interface Props {
   rotate?: number;
   /** regions smaller than this (viewBox units², at normal zoom) also get a tap dot */
   tinyArea?: number;
+  /** Extra drawing on top of the regions, in map space (rivers, peaks, sites). */
+  layer?: (m: MapLayerCtx) => ReactNode;
 }
+
+/** What a layer gets: lon/lat → viewBox point, the zoom factor and viewBox units per screen px. */
+export interface MapLayerCtx { project: (lon: number, lat: number) => [number, number] | null; k: number; u: number }
 
 const W = 800;
 const PAD = 12;
@@ -69,6 +74,7 @@ export default function MapView({
   box,
   rotate = 0,
   tinyArea = TINY_AREA,
+  layer,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<ZoomBehavior<SVGSVGElement, unknown> | null>(null);
@@ -115,7 +121,7 @@ export default function MapView({
       }
       return { f, id: f.properties.id, d: path(f) ?? "", area, lx, ly, bounds: path.bounds(f), focus, tiny: area < tinyArea };
     });
-    return { H, items };
+    return { H, items, projection };
     // box is a stable tuple per continent
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [features, projKind, rotate, boxKey, tinyArea]);
@@ -264,6 +270,7 @@ export default function MapView({
               />
             );
           })}
+          {layer?.({ project: (lon, lat) => geo.projection([lon, lat]) as [number, number] | null, k: t.k, u: unitsPerPx })}
           {/* Outline again on top so selected/hint borders aren't hidden by neighbours */}
           {geo.items
             .filter((it) => it.id === selectedId || marks[it.id] === "hint" || marks[it.id] === "selected")

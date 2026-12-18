@@ -11,6 +11,7 @@ import {
   continentQs, identifyCountryQs, dailyQs, findCountryQs, flagQuizQs, foodExplorerQs, landmarkDetectiveQs, worldCapitalQs,
   capitalMcqQs, districtMcqQs, districtTapQs, findCapitalQs, identifyStateQs, neighbourMcqQs, type Question,
 } from "../src/lib/questions";
+import { PEAKS, RANGES, RIVERS, SITES } from "../src/lib/thematic";
 
 let failures = 0;
 const check = (ok: unknown, msg: string) => {
@@ -132,6 +133,14 @@ for (const level of ["beginner", "intermediate", "advanced"] as const) {
 const d1 = JSON.stringify(dailyQs("2026-11-17"));
 check(d1 === JSON.stringify(dailyQs("2026-11-17")), "daily challenge is not the same for everyone on a day");
 check(d1 !== JSON.stringify(dailyQs("2026-11-18")), "daily challenge does not change between days");
+// Theme maps: every point inside India's box, unique ids, peaks highest first, sites oldest first.
+const inIndia = ([lon, lat]: [number, number]) => lon >= 68 && lon <= 97.5 && lat >= 6 && lat <= 37.5;
+for (const r of RIVERS) { check(r.path.length >= 4, `river ${r.id}: too few points`); for (const pt of r.path) check(inIndia(pt), `river ${r.id}: ${pt} outside India`); }
+for (const x of [...PEAKS, ...RANGES, ...SITES]) check(inIndia(x.at), `${x.id}: outside India`);
+const themeIds = [...RIVERS, ...PEAKS, ...RANGES, ...SITES].map((x) => x.id);
+check(new Set(themeIds).size === themeIds.length, "theme maps: duplicate id");
+check(PEAKS.every((p, i) => i === 0 || PEAKS[i - 1].height >= p.height), "peaks: not highest first");
+check(SITES.every((s, i) => i === 0 || SITES[i - 1].year <= s.year), "history sites: not oldest first");
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);

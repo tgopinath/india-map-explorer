@@ -22,6 +22,7 @@ npm run build      # production build
 | Landmarks 360 | `/landmarks`, `/landmarks/[id]` | 32 landmarks by category (historical, modern, natural, religious, ancient, famous buildings) with photo, location, period, style, facts, globe, satellite view and 360° Street View; three secret destinations unlock with progress |
 | Cultures & Food | `/cultures` | Flip cards for traditional food (ingredients, facts), clothing and festivals; greetings spoken in their own language |
 | Explore India | `/explore` | Zoomable state map, search, capital / neighbours / district count panel, colour by region |
+| Maps of India | `/maps` | Theme maps: 10 great rivers (simplified courses through real towns), mountain ranges with 10 peaks, and 17 history sites from Dholavira to Dandi; tap one to hear about it |
 | Learn States | `/states`, `/states/[id]` | Filterable list; state page with map, capital, languages, districts, places, facts |
 | Learn Districts | `/districts`, `/districts/[id]` | District map, tap to reveal name + fact, search, guided tour, next-door districts |
 | Map Puzzle | `/puzzle`, `/puzzle/[id]` | Drag (or tap) name cards onto the map. Easy / Medium / Hard, hints, timer, score, stars, retry. `india` = arrange the states |

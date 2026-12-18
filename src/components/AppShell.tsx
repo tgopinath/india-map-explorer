@@ -31,7 +31,7 @@ const EXTRA = [
 ];
 const MOBILE_MAIN = ["/", "/world", "/explore", "/games", "/progress"];
 /** Explore India stays highlighted on its learning pages. */
-const INDIA_PAGES = ["/explore", "/states", "/districts", "/puzzle", "/quiz"];
+const INDIA_PAGES = ["/explore", "/maps", "/states", "/districts", "/puzzle", "/quiz"];
 
 // ---------- Android app mode (Material Design 3, from the shared Kolam M3 kit in public/m3) ----------
 // Only inside the Android app (or ?app=android): an M3 top app bar and navigation bar replace the web header,
@@ -449,6 +449,7 @@ function VoiceLangToggle({ lang, compact = false }: { lang: "en" | "ta"; compact
 
 const INDIA_TABS = [
   { href: "/explore", label: "India map" },
+  { href: "/maps", label: "Rivers & more" },
   { href: "/states", label: "States" },
   { href: "/districts", label: "Districts" },
   { href: "/puzzle", label: "Puzzles" },
