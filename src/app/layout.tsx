@@ -26,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The iOS kit (public/ios) does the same inside the iOS app; data-theme="light" keeps it light as well.
     <html lang="en" className={`${baloo.variable} ${nunito.variable} antialiased`} data-m3-primary="#356ae6" data-theme="light" suppressHydrationWarning>
       <head>
+        <link rel="stylesheet" href="/bt-emoji/bt-emoji.css" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- the kit is a static file shared with non-Next apps */}
         <link rel="stylesheet" href="/m3/kolam-m3.css" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- iOS app mode (Apple HIG), shared Kolam iOS kit in public/ios */}

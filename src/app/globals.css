@@ -20,8 +20,8 @@
   --color-line: #e3e8f2;
   --color-sea: #e8f3fb;
 
-  --font-display: var(--font-baloo), "Baloo 2", system-ui, sans-serif;
-  --font-sans: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-display: "BT Emoji", var(--font-baloo), "Baloo 2", system-ui, sans-serif;
+  --font-sans: "BT Emoji", var(--font-nunito), "Nunito", system-ui, sans-serif;
 
   --radius-card: 1.5rem;
   --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(31, 42, 68, 0.05), 0 2px 0 rgba(31, 42, 68, 0.04), 0 12px 28px -14px rgba(31, 42, 68, 0.24);
@@ -63,7 +63,7 @@ body {
     var(--color-bg);
   background-attachment: fixed;
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: "BT Emoji", var(--font-sans);
 }
 /* Explorer's ground: faint map-paper graticule with tiny doodles (compass star, plane, pin, waves) */
 body::before {
@@ -162,7 +162,7 @@ html:is(.k-android, .k-ios) body::before { display: none; }
 }
 
 h1, h2, h3, .font-display {
-  font-family: var(--font-display);
+  font-family: "BT Emoji", var(--font-display);
   letter-spacing: -0.01em;
 }
 
@@ -178,7 +178,7 @@ h1, h2, h3, .font-display {
 }
 .map-label {
   pointer-events: none;
-  font-family: var(--font-display);
+  font-family: "BT Emoji", var(--font-display);
   font-weight: 700;
   fill: #1f2a44;
   paint-order: stroke;
@@ -209,7 +209,7 @@ html.k-android.k-app {
   --color-ink-soft: var(--md-sys-color-on-surface-variant);
   --color-line: var(--md-sys-color-outline-variant);
 }
-html.k-android body { background: var(--md-sys-color-surface); font-family: var(--font-sans); }
+html.k-android body { background: var(--md-sys-color-surface); font-family: "BT Emoji", var(--font-sans); }
 html.k-android main { padding-top: 12px !important; padding-bottom: 24px !important; }
 /* More: an M3 bottom sheet above the navigation bar */
 html.k-android .m3-sheet { background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent); }
@@ -235,4 +235,4 @@ html.k-ios .m3-sheet { background: var(--ios-scrim); }
 html.k-ios .m3-sheet > div { background: var(--ios-grouped); border-radius: var(--ios-radius-sheet) var(--ios-radius-sheet) 0 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
 html.k-ios .m3-sheet > div::before { content: ""; display: block; width: 36px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--ios-fill); }
 html.k-ios .m3-sheet > div h2 { font: 600 17px/22px var(--ios-font); }
-html.k-ios .m3-sheet > div a { background: var(--ios-grouped2); border-radius: 16px; font-family: var(--ios-font); font-size: 17px; }
+html.k-ios .m3-sheet > div a { background: var(--ios-grouped2); border-radius: 16px; font-family: "BT Emoji", var(--ios-font); font-size: 17px; }

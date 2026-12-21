@@ -235,7 +235,7 @@ export default function BookArt({ scene, className = "", label }: { scene: Scene
         return (
           <g key={i}>
             <ellipse cx={x} cy={y + 4} rx={size * 0.34} ry={size * 0.08} fill="#000" opacity={0.12} />
-            <text x={x} y={y} fontSize={size} textAnchor="middle" style={{ fontFamily: "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" }}>
+            <text x={x} y={y} fontSize={size} textAnchor="middle" style={{ fontFamily: "\"BT Emoji\", 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" }}>
               {e}
             </text>
           </g>
