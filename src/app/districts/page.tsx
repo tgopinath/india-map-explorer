@@ -7,12 +7,13 @@ import { DataStatusBadge, PageHeader, ProgressBar, ShowMore, TamilName } from "@
 import { getState, PILOT_STATE, REGION_COLOURS, STATES, districtsLabel, type StateInfo } from "@/lib/content";
 import { DISTRICT_FILLS, useIndiaMap } from "@/lib/geo";
 import { speakLocal } from "@/lib/speech";
+import { stateDistrictsLine } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 
 const sayDistricts = (s: StateInfo) =>
   speakLocal(
     `${s.name} has ${districtsLabel(s.districtCount)}.`,
-    s.ta && `${s.ta.name}: ${s.districtCount} ${s.districtCount === 1 ? "மாவட்டம்" : "மாவட்டங்கள்"}.`,
+    stateDistrictsLine(s.id, s.districtCount),
     { force: true },
   );
 
@@ -91,7 +92,7 @@ export default function DistrictsHome() {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-bold leading-tight">{s.name}</h3>
-                <TamilName text={s.ta?.name} className="text-sm font-semibold text-primary" />
+                <TamilName stateId={s.id} text={s.ta?.name} className="text-sm font-semibold text-primary" />
                 <p className="text-sm font-bold text-ink-soft">{districtsLabel(s.districtCount)}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <DataStatusBadge status={s.dataStatus} issues={s.issues} />

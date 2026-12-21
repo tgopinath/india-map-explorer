@@ -8,6 +8,7 @@ import { Chip, PageHeader, ShowMore, TamilName } from "@/components/ui";
 import { REGION_COLOURS, STATES, type Region, type StateInfo, districtsLabel } from "@/lib/content";
 import { useIndiaMap } from "@/lib/geo";
 import { speakLocal } from "@/lib/speech";
+import { stateCapitalLine } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 
 const REGIONS = Object.keys(REGION_COLOURS) as Region[];
@@ -15,7 +16,7 @@ const REGIONS = Object.keys(REGION_COLOURS) as Region[];
 const sayState = (s: StateInfo) =>
   speakLocal(
     `${s.name}. Its capital is ${s.capital.replace(/\s*\(([^)]*)\)/g, " in $1")}.`,
-    s.ta && `${s.ta.name}. இதன் தலைநகரம் ${s.ta.capital}.`,
+    stateCapitalLine(s.id),
     { force: true },
   );
 
@@ -99,7 +100,7 @@ export default function StatesPage() {
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <h2 className="text-xl font-bold leading-tight">{s.name}</h2>
-                  <TamilName text={s.ta?.name} className="font-display text-base font-semibold text-primary" />
+                  <TamilName stateId={s.id} text={s.ta?.name} className="font-display text-base font-semibold text-primary" />
                   <p className="mt-1 text-ink-soft">Capital: <b className="text-ink">{s.capital}</b></p>
                   <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
                     <Chip className={s.type === "ut" ? "bg-accent-soft text-[#b4471c]" : "bg-primary-soft text-primary"}>{s.type === "ut" ? "UT" : "State"}</Chip>

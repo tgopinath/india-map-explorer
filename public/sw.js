@@ -4,7 +4,7 @@
 // sends a list of pages; each page and the script/style files it uses are stored.
 const VERSION = "v1";
 const PAGES = "mx-pages-" + VERSION, STATIC = "mx-static-" + VERSION, PHOTOS = "mx-photos-v1";
-const CORE = ["/", "/explore", "/world", "/states", "/districts", "/puzzle", "/games", "/quiz", "/progress", "/landmarks", "/cultures", "/data/india.topo.json", "/data/world.topo.json"];
+const CORE = ["/", "/explore", "/world", "/states", "/districts", "/puzzle", "/games", "/quiz", "/progress", "/landmarks", "/cultures", "/books", "/today", "/data/india.topo.json", "/data/world.topo.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(saveAll(CORE).catch(() => {}));

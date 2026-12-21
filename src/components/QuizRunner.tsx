@@ -20,7 +20,9 @@ const answerCentre = (id: string): [number, number] | null => {
 import type { Question } from "@/lib/questions";
 import { actions, starsFor } from "@/lib/progress";
 import { celebrate, playSound } from "@/lib/celebrate";
-import { speak, speakLocal } from "@/lib/speech";
+import { hasVoice, speak, speakLocal } from "@/lib/speech";
+import { localOption, type Lang } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/useLang";
 
 export interface RunResult {
   total: number;
@@ -55,6 +57,8 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
   const [result, setResult] = useState<RunResult | null>(null);
   const [say, setSay] = useState<{ mood: Mood; text: string } | null>(null);
   const [wrongTap, setWrongTap] = useState<string | null>(null);
+  const lang = useLang();
+  const T = useT();
 
   const india = useIndiaMap();
   const world = useWorldMap(qs.some((x) => x.map === "world" || x.map === "globe"));
@@ -67,13 +71,24 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
     if (stateId) getDistricts(stateId).forEach((d) => m.set(d.id, d.name));
     return m;
   }, [stateId]);
-  // English option label -> Tamil name, for reading options aloud in Tamil.
+  // English option label -> Tamil name (states and curated districts).
   const taByName = useMemo(() => {
     const m = new Map<string, string>();
     STATES.forEach((s) => s.ta && m.set(s.name, s.ta.name));
     if (stateId) getDistricts(stateId).forEach((d) => d.ta && m.set(d.name, d.ta.name));
     return m;
   }, [stateId]);
+  /** An answer option (or region name) in the chosen language, when there is a translation. */
+  const localOf = (o: string, l: Lang = lang) => (l === "en" ? null : localOption(o, l) ?? (l === "ta" ? taByName.get(o) ?? null : null));
+  const localPrompt = (x: Question) => (lang !== "en" && x.say ? x.say[lang] : null);
+  /** Read a question and its choices, in the chosen language when the device has that voice. */
+  const sayQuestion = (x: Question, force = false) => {
+    const lp = localPrompt(x);
+    if (lp && hasVoice(lang)) {
+      const opts = x.kind === "mcq" ? x.options.map((o) => localOf(o) ?? o).join(". ") : "";
+      speak(opts ? `${lp} ${opts}.` : lp, { lang, force });
+    } else speak(x.kind === "mcq" ? `${x.prompt} ${x.options.join(". ")}.` : x.prompt, { force });
+  };
   const regionName = (id: string) => (q?.map === "district" ? names.get(id) ?? "" : q?.map === "world" || q?.map === "globe" ? countryName(id) : getState(id)?.name ?? "");
   const nameOf = (f: RegionFeature) => regionName(f.properties.id);
 
@@ -110,7 +125,8 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
   useEffect(() => {
     const cur = qs[i];
     if (!cur) return;
-    speak(cur.kind === "mcq" ? `${cur.prompt} ${cur.options.join(". ")}.` : cur.prompt);
+    sayQuestion(cur);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qs, i]);
 
   const answered = picked !== null;
@@ -182,7 +198,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-full bg-white px-4 py-2 font-display font-bold shadow-[var(--shadow-card)]">
-          Question {i + 1} of {qs.length}
+          {T("questionOf", { i: i + 1, n: qs.length })}
         </span>
         <span className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-display font-bold shadow-[var(--shadow-card)]">
           <Trophy className="size-4 text-[#e5a100]" /> {score}
@@ -239,14 +255,21 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
             <div className="flex items-start gap-2">
               <h2 className="flex flex-1 items-start gap-2 text-2xl font-extrabold leading-snug">
                 {q.kind === "tap" && <Target className="mt-1 size-6 shrink-0 text-accent" />}
-                {q.prompt}
+                {localPrompt(q) ? (
+                  <span>
+                    <span lang={lang} className="block">{localPrompt(q)}</span>
+                    <span className="mt-1 block text-base font-semibold text-ink-soft">{q.prompt}</span>
+                  </span>
+                ) : (
+                  q.prompt
+                )}
               </h2>
               <button
                 type="button"
                 aria-label="Read the question"
                 data-no-announce
                 title="Read the question"
-                onClick={() => speak(q.kind === "mcq" ? `${q.prompt} ${q.options.join(". ")}.` : q.prompt, { force: true })}
+                onClick={() => sayQuestion(q, true)}
                 className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]"
               >
                 <Volume2 className="size-5" />
@@ -263,7 +286,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
                       type="button"
                       aria-label={`Say ${o}`}
                       data-no-announce
-                      onClick={() => speakLocal(o, taByName.get(o), { force: true })}
+                      onClick={() => speakLocal(o, { [lang]: localOf(o) }, { force: true })}
                       className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"
                     >
                       <Volume2 className="size-5" />
@@ -282,7 +305,14 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
                     >
                       <span className="flex items-center gap-2">
                         {q.optionFlags?.[q.options.indexOf(o)] && <Flag id={q.optionFlags[q.options.indexOf(o)]} size={30} />}
-                        {o}
+                        {localOf(o) ? (
+                          <span>
+                            <span lang={lang} className="block">{localOf(o)}</span>
+                            <span className="block text-sm font-semibold opacity-75">{o}</span>
+                          </span>
+                        ) : (
+                          o
+                        )}
                       </span>
                       {state === "right" && <Check className="size-5" />}
                       {state === "wrong" && <X className="size-5" />}
@@ -292,7 +322,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
                 })}
               </div>
             )}
-            {q.kind === "tap" && !answered && <p className="text-ink-soft">Tap the map. Use + to zoom in on small places.</p>}
+            {q.kind === "tap" && !answered && <p className="text-ink-soft">{T("tapMap")}</p>}
           </Card>
           {answered && (
             <div
@@ -301,15 +331,18 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
             >
               <p className="flex items-center gap-2 font-display text-lg font-bold text-white/90">
                 {picked === q.answer ? <Check className="size-6" strokeWidth={3} /> : <X className="size-6" strokeWidth={3} />}
-                {picked === q.answer ? "Correct!" : "The answer is"}
+                {picked === q.answer ? T("correct") : T("answerIs")}
               </p>
               <p className="mt-1 font-display text-4xl font-extrabold leading-tight">{q.kind === "tap" ? regionName(q.answer) : q.answer}</p>
+              {localOf(q.kind === "tap" ? regionName(q.answer) : q.answer) && (
+                <p lang={lang} className="font-display text-2xl font-bold text-white/90">{localOf(q.kind === "tap" ? regionName(q.answer) : q.answer)}</p>
+              )}
             </div>
           )}
           {say && <MascotSays say mood={say.mood} size={60}>{say.text}</MascotSays>}
           {answered && (
             <Button className="w-full animate-pop" onClick={next}>
-              {i + 1 >= qs.length ? "See my results" : "Next question"} <ArrowRight className="size-5" />
+              {i + 1 >= qs.length ? T("seeResults") : T("nextQuestion")} <ArrowRight className="size-5" />
             </Button>
           )}
         </div>
@@ -319,6 +352,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
 }
 
 export function Results({ r, onRetry, backHref, backLabel }: { r: RunResult; onRetry: () => void; backHref: string; backLabel: string }) {
+  const T = useT();
   const msg = r.stars === 3 ? "Amazing! You're a geography star!" : r.stars === 2 ? "Great job! Keep exploring!" : "Good try! Practice makes perfect.";
   return (
     <Card className="result-card relative mx-auto max-w-xl animate-pop space-y-5 overflow-hidden text-center">
@@ -347,7 +381,7 @@ export function Results({ r, onRetry, backHref, backLabel }: { r: RunResult; onR
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
         <Button onClick={onRetry}>
-          <RotateCcw className="size-5" /> Play again
+          <RotateCcw className="size-5" /> {T("playAgain")}
         </Button>
         <LinkButton href={backHref} tone="white">
           {backLabel}

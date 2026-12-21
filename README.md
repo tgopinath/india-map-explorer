@@ -21,6 +21,8 @@ npm run build      # production build
 | Continents | `/world/continent/[slug]` | All seven continents: countries, wildlife, people, landmarks, puzzle |
 | Landmarks 360 | `/landmarks`, `/landmarks/[id]` | 32 landmarks by category (historical, modern, natural, religious, ancient, famous buildings) with photo, location, period, style, facts, globe, satellite view and 360° Street View; three secret destinations unlock with progress |
 | Cultures & Food | `/cultures` | Flip cards for traditional food (ingredients, facts), clothing and festivals; greetings spoken in their own language |
+| Story Books | `/books`, `/books/[id]` | 13 short original picture books about Indian states (animals, festivals, food, land and water), 8–9 illustrated pages each, in English and Tamil. **Read to me** reads each page aloud, highlights each word as it is spoken and turns the page by itself; tap any word to hear it alone. Finishing a book gives 50 points |
+| Place of the Day | `/today` | One state or Union Territory a day, the same for everyone, with its map, capital, a fact and its story book if it has one. Also a shortcut on the installed app's icon |
 | Explore India | `/explore` | Zoomable state map, search, capital / neighbours / district count panel, colour by region |
 | Maps of India | `/maps` | Theme maps: 10 great rivers (simplified courses through real towns), mountain ranges with 10 peaks, and 17 history sites from Dholavira to Dandi; tap one to hear about it |
 | Learn States | `/states`, `/states/[id]` | Filterable list; state page with map, capital, languages, districts, places, facts |
@@ -73,11 +75,35 @@ State-level content (capitals, languages, places, facts) lives in `src/data/stat
 
 ## For children who can't read yet
 
-Every tap is read aloud slowly (button, card or map region), names and facts are spoken in English or Tamil (switch in the sidebar), and long lists show a few items with a **More** button.
+Every tap is read aloud slowly (button, card or map region), names and facts are spoken in the child's language (see below), and long lists show a few items with a **More** button.
+
+## Languages
+
+The language picker (sidebar, the More sheet, or the pill in the phone header) offers **English, தமிழ் (Tamil), हिन्दी (Hindi), తెలుగు (Telugu), ಕನ್ನಡ (Kannada) and മലയാളം (Malayalam)**. Choosing one switches:
+
+- the app's menus, tabs, language and read-aloud switches, streak and points, quiz buttons and the story and Place of the Day pages;
+- every state and UT name and capital (shown under the English name, and read aloud);
+- the India quiz questions (identify the state, capitals, find the capital, neighbours, districts) and their answer choices.
+
+Page bodies (facts, descriptions, world content) stay in English. District names are translated for Tamil Nadu (Tamil) only. Story books are in English and Tamil.
+
+Translations live in `src/lib/i18n.ts` (Tamil state names come from `src/data/states.json`). TypeScript refuses a language with a missing menu string, and `npm run validate` checks that every string, state name, capital and quiz prompt is in the right script (Tamil, Devanagari, Telugu, Kannada or Malayalam letters only, no stray letters from another script) and keeps its `{placeholders}`.
+
+**Voices.** Speech uses the device's own voices (`src/lib/speech.ts`): `xx-IN` first, then any voice for that language, then a voice whose name mentions it. If the device has none, it says so once and keeps speaking English. On a Mac, Indian-language voices are under System Settings → Accessibility → Spoken Content (the test Mac had Tamil, Hindi, Telugu and Kannada but no Malayalam voice). Android and Windows can add voices in their text-to-speech settings.
+
+**Word highlighting.** `readWithWords()` follows the voice's word-boundary events. Voices that don't send them (many Indian-language voices) get an estimate from word length instead, so the highlight still moves along.
+
+### Story books
+
+Stories are in `src/data/books.ts`: per page an English line, a Tamil line and a scene (sky, land and up to three things) that `src/components/BookArt.tsx` paints as an SVG picture. Each book lists where its facts were checked. `npm run validate` checks there are at least 12 books of 6–10 pages, that every page has English and Tamil-script text of at most 30 words, that numbers in the English (dates, heights) also appear in the Tamil, and that each book belongs to a real state.
+
+## Home-screen shortcut (no widget)
+
+`src/app/manifest.ts` adds two app shortcuts, **Place of the Day** and **Story Books**: long-press the installed app's icon on Android (or right-click it on Windows/macOS Chrome and Edge). A true home-screen widget isn't built: this repo has no Android or Capacitor project (the Android app is a separate WebView wrapper that only loads this site), and web-app widgets are only supported on Windows. A native "Place of the day" widget would belong in that wrapper and could open `/today`.
 
 ## Offline play
 
-A hand-written service worker (`public/sw.js`, registered in `AppShell` via `src/lib/offline.ts`) keeps every page the child opens, the Next.js script files, the map data and any Wikimedia photo already seen. Pages are network first, so online users always get the latest version. In **Parent Corner → Play offline**, **Save for offline** stores every page in one go (all states, district maps, puzzles, games, continents, landmarks and countries, about 480 files). Street View and satellite maps still need internet. `src/app/manifest.ts` makes the web app installable.
+A hand-written service worker (`public/sw.js`, registered in `AppShell` via `src/lib/offline.ts`) keeps every page the child opens, the Next.js script files, the map data and any Wikimedia photo already seen. Pages are network first, so online users always get the latest version. In **Parent Corner → Play offline**, **Save for offline** stores every page in one go (all states, district maps, puzzles, games, continents, landmarks, countries and story books, about 500 files). Street View and satellite maps still need internet. `src/app/manifest.ts` makes the web app installable.
 
 ## Progress and privacy
 

@@ -5,6 +5,7 @@
 // under a random device id.
 
 import { useSyncExternalStore } from "react";
+import { isLang, type Lang } from "./i18n";
 
 export type PuzzleLevel = "easy" | "medium" | "hard";
 export type QuizLevel = "beginner" | "intermediate" | "advanced";
@@ -55,8 +56,10 @@ export interface Progress {
   soundOn: boolean;
   /** speak names, facts and questions for children who can't read yet */
   readAloud: boolean;
-  /** language used when reading names and facts aloud */
-  voiceLang: "en" | "ta";
+  /** app language: menus, state names, India quiz questions, and the voice for names and facts */
+  voiceLang: Lang;
+  /** story ids finished in the picture-book shelf */
+  booksRead: string[];
 }
 
 const KEY = "imx-progress-v1";
@@ -87,6 +90,7 @@ export const emptyProgress = (): Progress => ({
   soundOn: true,
   readAloud: true,
   voiceLang: "en",
+  booksRead: [],
 });
 
 const SERVER = emptyProgress();
@@ -98,6 +102,7 @@ function read(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     current = raw ? { ...emptyProgress(), ...(JSON.parse(raw) as Progress) } : emptyProgress();
+    if (!isLang(current.voiceLang)) current.voiceLang = "en";
   } catch {
     current = emptyProgress();
   }
@@ -299,10 +304,17 @@ export const actions = {
     p.readAloud = !p.readAloud;
     write(p);
   },
-  setVoiceLang(lang: "en" | "ta") {
+  setVoiceLang(lang: Lang) {
     const p = structuredClone(read());
     p.voiceLang = lang;
     write(p);
+  },
+  finishBook(id: string) {
+    if (read().booksRead.includes(id)) return;
+    update((p) => {
+      p.booksRead = addUnique(p.booksRead, id);
+      p.points += 50;
+    });
   },
   reset() {
     write(emptyProgress());

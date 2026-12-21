@@ -12,6 +12,9 @@ import {
   capitalMcqQs, districtMcqQs, districtTapQs, findCapitalQs, identifyStateQs, neighbourMcqQs, type Question,
 } from "../src/lib/questions";
 import { PEAKS, RANGES, RIVERS, SITES } from "../src/lib/thematic";
+import { BOOKS } from "../src/data/books";
+import { LANGS, localOption, placeNames, placeTable, PROMPT_KEYS, promptIn, SCRIPT, UI, type Lang } from "../src/lib/i18n";
+import { placeOfDay } from "../src/lib/today";
 
 let failures = 0;
 const check = (ok: unknown, msg: string) => {
@@ -141,8 +144,79 @@ const themeIds = [...RIVERS, ...PEAKS, ...RANGES, ...SITES].map((x) => x.id);
 check(new Set(themeIds).size === themeIds.length, "theme maps: duplicate id");
 check(PEAKS.every((p, i) => i === 0 || PEAKS[i - 1].height >= p.height), "peaks: not highest first");
 check(SITES.every((s, i) => i === 0 || SITES[i - 1].year <= s.year), "history sites: not oldest first");
+
+// 8. Languages: every menu string, state name, capital and India quiz prompt exists in all six app
+// languages, in the right script (no letters from another script), with the same {placeholders}.
+const LETTER = /\p{L}/gu;
+const INDIC = Object.entries(SCRIPT) as [Exclude<Lang, "en">, RegExp][];
+const inScript = (text: string, lang: Exclude<Lang, "en">, allowLatin = false) => {
+  const letters = text.match(LETTER) ?? [];
+  if (!letters.some((ch) => SCRIPT[lang].test(ch))) return false;
+  return letters.every((ch) => SCRIPT[lang].test(ch) || (allowLatin && /[A-Za-z]/.test(ch)));
+};
+const holes = (t: string) => (t.match(/\{\w+\}/g) ?? []).sort().join(",");
+for (const lang of LANGS) {
+  for (const [key, en] of Object.entries(UI.en)) {
+    const v = UI[lang][key as keyof typeof UI.en];
+    check(v && v.trim(), `ui ${lang}.${key}: missing`);
+    check(holes(v) === holes(en), `ui ${lang}.${key}: placeholders ${holes(v)} ≠ ${holes(en)}`);
+    if (lang !== "en") check(inScript(v.replace(/\{\w+\}/g, ""), lang), `ui ${lang}.${key}: not in ${lang} script: ${v}`);
+  }
+}
+for (const [lang] of INDIC) {
+  const rows = placeTable(lang);
+  check(rows.length === STATES.length, `${lang}: ${rows.length} state names, expected ${STATES.length}`);
+  for (const r of rows) {
+    check(r.name && inScript(r.name, lang), `${lang} ${r.id}: name "${r.name}" not in script`);
+    check(r.capital && inScript(r.capital, lang), `${lang} ${r.id}: capital "${r.capital}" not in script`);
+    const en = STATES.find((x) => x.id === r.id)!;
+    // Two-seat capitals ("Shimla (summer), Dharamshala (winter)") must have two local names too.
+    check(en.capital.includes(",") === r.capital.includes(","), `${lang} ${r.id}: capital seats differ: ${r.capital}`);
+    check(localOption(en.name, lang) === r.name, `${lang} ${r.id}: quiz option not translated`);
+  }
+  // Same-name places agree (Chandigarh the UT and the capital of Punjab and Haryana).
+  check(placeNames("chandigarh", lang).name === placeNames("punjab", lang).capital, `${lang}: Chandigarh spelt two ways`);
+  check(placeNames("puducherry", lang).name === placeNames("puducherry", lang).capital, `${lang}: Puducherry spelt two ways`);
+  for (const key of PROMPT_KEYS) {
+    const t = promptIn(key, { state: "kerala", capital: "assam", district: { en: "Chennai", ta: "சென்னை" } }, lang);
+    check(!/[{}]/.test(t), `prompt ${lang}.${key}: unfilled placeholder`);
+    // District names are only translated for Tamil Nadu (Tamil), so other languages keep them in English.
+    check(inScript(t, lang, key === "whereDistrict"), `prompt ${lang}.${key}: not in ${lang} script: ${t}`);
+  }
+}
+const indiaQs: Question[] = [...identifyStateQs(36), ...capitalMcqQs(20), ...findCapitalQs(20), ...neighbourMcqQs(20), ...districtMcqQs("tamil-nadu"), ...districtTapQs("kerala")];
+for (const q of indiaQs) for (const lang of LANGS) check(q.say?.[lang] && !/[{}]/.test(q.say[lang]), `question ${q.id}: no ${lang} prompt`);
+for (const q of capitalMcqQs(30)) if (q.kind === "mcq") for (const [lang] of INDIC) check(q.options.every((o) => localOption(o, lang)), `${q.id}: a capital option has no ${lang} name`);
+
+// 9. Picture books: at least 12, 6-10 pages each, English + Tamil on every page, short pages,
+// a real state, 1-3 things drawn per picture, and where the facts were checked.
+check(BOOKS.length >= 12, `books: only ${BOOKS.length}`);
+check(new Set(BOOKS.map((b) => b.id)).size === BOOKS.length, "books: duplicate id");
+for (const b of BOOKS) {
+  check(getState(b.stateId), `book ${b.id}: unknown state ${b.stateId}`);
+  check(b.pages.length >= 6 && b.pages.length <= 10, `book ${b.id}: ${b.pages.length} pages`);
+  check(b.title.en && inScript(b.title.ta, "ta"), `book ${b.id}: title`);
+  check(b.sources.length > 0, `book ${b.id}: no sources`);
+  b.pages.forEach((pg, i) => {
+    const where = `book ${b.id} p${i + 1}`;
+    check(pg.en.trim() && !SCRIPT.ta.test(pg.en), `${where}: English text`);
+    check(inScript(pg.ta, "ta", true) && !/[A-Za-z]/.test(pg.ta), `${where}: Tamil text must be Tamil script only`);
+    check(pg.en.split(/\s+/).length <= 30, `${where}: too long for a picture book (${pg.en.split(/\s+/).length} words)`);
+    check(pg.scene.props.length >= 1 && pg.scene.props.length <= 3, `${where}: 1-3 things in the picture`);
+    // Numbers in the English must appear in the Tamil too (e.g. 1893, 3,500), so translations keep facts.
+    for (const num of pg.en.match(/\d+(?:,\d{3})*/g) ?? []) check(pg.ta.includes(num), `${where}: number ${num} missing from Tamil`);
+  });
+}
+
+// 10. Place of the Day: the same for everyone on a date, and every state/UT within 36 days.
+check(placeOfDay("2026-12-21").id === placeOfDay("2026-12-21").id, "place of the day is not stable");
+{
+  const seen = new Set<string>();
+  for (let d = 0; d < STATES.length; d++) seen.add(placeOfDay(new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10)).id);
+  check(seen.size === STATES.length, `place of the day: ${seen.size} places in ${STATES.length} days`);
+}
 if (failures) {
   console.error(`\n${failures} check(s) failed`);
   process.exit(1);
 }
-console.log(`✓ all checks passed — ${COUNTRIES.length} world regions, ${STATES.length} states/UTs, ${STATES.reduce((a, s) => a + s.districtCount, 0)} districts, Tamil Nadu verified (${tn.length})`);
+console.log(`✓ all checks passed — ${COUNTRIES.length} world regions, ${STATES.length} states/UTs, ${STATES.reduce((a, s) => a + s.districtCount, 0)} districts, Tamil Nadu verified (${tn.length}), ${BOOKS.length} picture books, ${LANGS.length} languages`);

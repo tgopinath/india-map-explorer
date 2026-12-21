@@ -1,35 +1,57 @@
 "use client";
 
 // Read-aloud for children who can't read yet, using the browser's built-in voices.
-// English uses an Indian English voice; Tamil uses a ta-IN voice when the device has one.
+// English uses an Indian English voice; Tamil, Hindi, Telugu, Kannada and Malayalam use a voice for that
+// language (xx-IN first, then any xx voice) when the device has one, and fall back to English otherwise.
 
 import { getProgress } from "./progress";
+import { LANG_INFO, type Lang } from "./i18n";
 
-export type VoiceLang = "en" | "ta";
+export type VoiceLang = Lang;
 
-const cache: Partial<Record<VoiceLang, SpeechSynthesisVoice | null>> = {};
+const cache: Partial<Record<Lang, SpeechSynthesisVoice | null>> = {};
+let watching = false;
 
-function pickVoice(lang: VoiceLang) {
+function pickVoice(lang: Lang) {
   if (cache[lang] !== undefined) return cache[lang]!;
+  if (!watching) {
+    // Some browsers add voices later (e.g. network voices); look again when they do.
+    watching = true;
+    window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+      for (const k of Object.keys(cache)) delete cache[k as Lang];
+    });
+  }
   const all = window.speechSynthesis.getVoices();
   if (!all.length) return null; // voices load async; try again next time
+  const tag = LANG_INFO[lang].voice.toLowerCase();
+  const base = tag.split("-")[0];
+  const norm = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
   cache[lang] =
-    lang === "ta"
-      ? all.find((v) => v.lang.toLowerCase().startsWith("ta")) ?? null
-      : all.find((v) => v.lang === "en-IN") ??
+    lang === "en"
+      ? all.find((v) => v.lang === "en-IN") ??
         all.find((v) => v.lang.startsWith("en-") && /india|rishi|veena|heera|ravi/i.test(v.name)) ??
         all.find((v) => v.lang.startsWith("en")) ??
+        null
+      : all.find((v) => norm(v) === tag) ??
+        all.find((v) => norm(v).split("-")[0] === base) ??
+        all.find((v) => new RegExp(LANG_INFO[lang].english, "i").test(v.name)) ??
         null;
   return cache[lang]!;
 }
 
 export const speechSupported = () => typeof window !== "undefined" && "speechSynthesis" in window;
-export const hasTamilVoice = () => speechSupported() && Boolean(pickVoice("ta"));
+/** True when the device can speak this language (English always counts if speech works at all). */
+export const hasVoice = (lang: Lang) => speechSupported() && (lang === "en" || Boolean(pickVoice(lang)));
+export const hasTamilVoice = () => hasVoice("ta");
+/** False until the browser has listed its voices (they load asynchronously). */
+export const voicesLoaded = () => speechSupported() && window.speechSynthesis.getVoices().length > 0;
+
+const RATE: Record<Lang, number> = { en: 0.78, ta: 0.75, hi: 0.8, te: 0.75, kn: 0.75, ml: 0.72 };
 
 let last = { text: "", at: 0 };
 
 /** Speak text now, interrupting anything already being said. Speech is kept slow and clear for young children. */
-export function speak(text: string, { force = false, lang = "en" as VoiceLang, rate }: { force?: boolean; lang?: VoiceLang; rate?: number } = {}) {
+export function speak(text: string, { force = false, lang = "en" as Lang, rate }: { force?: boolean; lang?: Lang; rate?: number } = {}) {
   if (!speechSupported() || !text) return;
   if (!force && !getProgress().readAloud) return;
   // The same words twice in a row (e.g. a tap announced, then the card saying its name) are said once.
@@ -41,16 +63,111 @@ export function speak(text: string, { force = false, lang = "en" as VoiceLang, r
   const u = new SpeechSynthesisUtterance(text.replace(/[★⭐]/g, ""));
   const v = pickVoice(lang);
   if (v) u.voice = v;
-  u.lang = v?.lang ?? (lang === "ta" ? "ta-IN" : "en-IN");
-  u.rate = rate ?? (lang === "ta" ? 0.75 : 0.78);
+  u.lang = v?.lang ?? LANG_INFO[lang].voice;
+  u.rate = rate ?? RATE[lang];
   u.pitch = 1.1;
   synth.speak(u);
 }
 
-/** Speak a name or fact in the child's chosen voice language, falling back to English. */
-export function speakLocal(en: string, ta?: string | null, opts: { force?: boolean } = {}) {
-  if (getProgress().voiceLang === "ta" && ta && hasTamilVoice()) speak(ta, { ...opts, lang: "ta" });
+/**
+ * Speak a name or fact in the child's chosen language, falling back to English.
+ * `local` is either Tamil text (older callers) or the text per language.
+ */
+export function speakLocal(en: string, local?: string | Partial<Record<Lang, string | null | undefined>> | null, opts: { force?: boolean } = {}) {
+  const lang = getProgress().voiceLang;
+  const text = typeof local === "string" ? (lang === "ta" ? local : null) : local?.[lang];
+  if (lang !== "en" && text && hasVoice(lang)) speak(text, { ...opts, lang });
   else speak(en, opts);
+}
+
+let reading: SpeechSynthesisUtterance | null = null;
+
+/**
+ * Read a page of a story aloud and report each word as it is spoken (for highlighting).
+ * Uses the voice's word-boundary events when it sends them; otherwise estimates timing from word length.
+ * Returns a function that stops reading. `onEnd` is not called after a stop.
+ */
+export function readWithWords(
+  text: string,
+  lang: Lang,
+  { onWord, onEnd, rate }: { onWord: (wordIndex: number) => void; onEnd: () => void; rate?: number },
+) {
+  if (!speechSupported()) {
+    onEnd();
+    return () => {};
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  last = { text: "", at: 0 };
+  const starts = wordStarts(text);
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice(lang);
+  if (v) u.voice = v;
+  u.lang = v?.lang ?? LANG_INFO[lang].voice;
+  u.rate = rate ?? RATE[lang] - 0.05;
+  u.pitch = 1.08;
+  let stopped = false;
+  let gotBoundary = false;
+  let timer = 0;
+  const wordAt = (charIndex: number) => {
+    let w = 0;
+    for (let i = 0; i < starts.length && starts[i] <= charIndex; i++) w = i;
+    return w;
+  };
+  // Estimated timing, used until (unless) the voice sends real word boundaries.
+  const estimate = (i: number) => {
+    if (stopped || gotBoundary || i >= starts.length) return;
+    onWord(i);
+    const len = (starts[i + 1] ?? text.length) - starts[i];
+    const perChar = lang === "en" ? 62 : 85;
+    timer = window.setTimeout(() => estimate(i + 1), (len * perChar + 120) / u.rate);
+  };
+  let started = false;
+  const begin = () => {
+    if (started || stopped) return;
+    started = true;
+    estimate(0);
+  };
+  u.onstart = begin;
+  // Some browsers never send "start" for queued speech; begin the estimate anyway once it is talking.
+  const kick = window.setTimeout(() => {
+    if (synth.speaking) begin();
+  }, 700);
+  u.onboundary = (e) => {
+    if (stopped || (e.name && e.name !== "word")) return;
+    gotBoundary = true;
+    window.clearTimeout(timer);
+    onWord(wordAt(e.charIndex));
+  };
+  u.onend = () => {
+    window.clearTimeout(timer);
+    window.clearTimeout(kick);
+    if (!stopped) onEnd();
+  };
+  u.onerror = () => {
+    window.clearTimeout(timer);
+    window.clearTimeout(kick);
+    if (!stopped) onEnd();
+  };
+  // Keep a reference: Chrome can garbage-collect a playing utterance and then never fire its events.
+  reading = u;
+  synth.speak(u);
+  return () => {
+    stopped = true;
+    window.clearTimeout(timer);
+    window.clearTimeout(kick);
+    if (reading === u) reading = null;
+    synth.cancel();
+  };
+}
+
+/** Character offset where each word of the text starts (words are split on spaces). */
+export function wordStarts(text: string) {
+  const out: number[] = [];
+  const re = /\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) out.push(m.index);
+  return out;
 }
 
 export function stopSpeaking() {

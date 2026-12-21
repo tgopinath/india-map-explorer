@@ -12,6 +12,7 @@ import { continentBySlug, CONTINENT_BOX, COUNTRIES } from "@/lib/world";
 import { actions, starsFor, unlocks, useProgress, type PuzzleLevel } from "@/lib/progress";
 import { celebrate, playSound } from "@/lib/celebrate";
 import { speakLocal } from "@/lib/speech";
+import { stateNameAll, type Lang } from "@/lib/i18n";
 
 const LEVELS: Record<PuzzleLevel, { label: string; cards: number; hints: number; timer: "optional" | "on"; blurb: string }> = {
   easy: { label: "Easy", cards: 8, hints: 5, timer: "optional", blurb: "Place 8 names. The rest are already on the map." },
@@ -54,8 +55,8 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
   }, [isIndia, cont, mapKey]);
 
   const taNames = useMemo(() => {
-    const m = new Map<string, string>();
-    if (isIndia) STATES.forEach((s) => s.ta && m.set(s.id, s.ta.name));
+    const m = new Map<string, string | Partial<Record<Lang, string>>>();
+    if (isIndia) STATES.forEach((s) => m.set(s.id, stateNameAll(s.id)));
     else if (!cont) getDistricts(mapKey).forEach((d) => d.ta && m.set(d.id, d.ta.name));
     return m;
   }, [isIndia, cont, mapKey]);

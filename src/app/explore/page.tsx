@@ -11,6 +11,7 @@ import { districtsLabel, getState, REGION_COLOURS, STATES, stateName } from "@/l
 import { STATE_FILLS, useIndiaMap, type RegionFeature } from "@/lib/geo";
 import { actions } from "@/lib/progress";
 import { speakLocal } from "@/lib/speech";
+import { stateCapitalLine, stateDistrictsLine, type Lang } from "@/lib/i18n";
 import { forIndianState } from "@/lib/explorer";
 
 export default function ExplorePage() {
@@ -40,7 +41,7 @@ export default function ExplorePage() {
         `It has ${districtsLabel(st.districtCount)}.`,
         st.neighbours.length ? `Its neighbours are ${st.neighbours.map(stateName).join(", ")}.` : "It has no land neighbours. There is only sea all around.",
       ].join(" "),
-      st.ta && `${st.ta.name}. இதன் தலைநகரம் ${st.ta.capital}. ${st.districtCount} மாவட்டங்கள்.`,
+      Object.fromEntries(Object.entries(stateCapitalLine(st.id)).map(([l, line]) => [l, `${line} ${stateDistrictsLine(st.id, st.districtCount)[l as Lang]}`])),
     );
     setQuery("");
     if (window.innerWidth < 1024) window.setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -142,7 +143,7 @@ export default function ExplorePage() {
                   {s.type === "ut" ? "Union Territory" : "State"} · {s.region}
                 </Chip>
                 <h2 className="mt-2 text-3xl font-extrabold">{s.name}</h2>
-                <TamilName text={s.ta?.name} className="font-display text-lg font-bold text-primary" />
+                <TamilName stateId={s.id} text={s.ta?.name} className="font-display text-lg font-bold text-primary" />
               </div>
               <dl className="space-y-3 text-lg">
                 <div className="flex gap-3">

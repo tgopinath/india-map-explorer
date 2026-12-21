@@ -8,6 +8,7 @@ import { PILOT_STATE, REGION_COLOURS, STATES, districtsLabel, getState } from "@
 import { DISTRICT_FILLS, STATE_FILLS, useIndiaMap, useWorldMap } from "@/lib/geo";
 import { useProgress, type Progress } from "@/lib/progress";
 import { speak, speakLocal } from "@/lib/speech";
+import { stateDistrictsLine } from "@/lib/i18n";
 import { CONTINENT_BOX, CONTINENTS, countriesIn, getCountry } from "@/lib/world";
 
 const best = (p: Progress, key: string) =>
@@ -21,7 +22,7 @@ export default function PuzzleHub() {
   const pilot = getState(PILOT_STATE)!;
   const sayState = (id: string) => {
     const s = getState(id)!;
-    speakLocal(`${s.name} puzzle. Put ${districtsLabel(s.districtCount)} in the right place.`, s.ta && `${s.ta.name}: ${s.districtCount} மாவட்டங்கள்.`, { force: true });
+    speakLocal(`${s.name} puzzle. Put ${districtsLabel(s.districtCount)} in the right place.`, stateDistrictsLine(s.id, s.districtCount), { force: true });
   };
 
   return (
@@ -111,7 +112,7 @@ export default function PuzzleHub() {
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-bold leading-tight [overflow-wrap:anywhere]">{s.name}</h3>
-                <TamilName text={s.ta?.name} className="text-sm font-semibold text-primary" />
+                <TamilName stateId={s.id} text={s.ta?.name} className="text-sm font-semibold text-primary" />
                 <div className="flex flex-wrap items-center gap-x-2">
                   <span className="text-sm text-ink-soft">{districtsLabel(s.districtCount)}</span>
                   <Stars count={best(p, s.id)} size="size-4" />

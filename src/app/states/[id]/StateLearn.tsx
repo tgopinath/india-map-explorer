@@ -19,7 +19,7 @@ export default function StateLearn({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <PageHeader back="/states" backLabel="All states" title={s.name} subtitle={where} />
-      <TamilName text={s.ta?.name} className="-mt-4 font-display text-xl font-bold text-primary" />
+      <TamilName stateId={s.id} text={s.ta?.name} className="-mt-4 font-display text-xl font-bold text-primary" />
 
       {/* Left: map, then key facts below it. Right: neighbours, places, facts. */}
       <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">

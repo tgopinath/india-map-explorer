@@ -3,31 +3,36 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Award, BookOpen, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Map as MapIcon, MoreHorizontal, Puzzle, Trophy, Users, Utensils, Volume2, VolumeX, X } from "lucide-react";
+import { Award, BookOpen, BookOpenText, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Map as MapIcon, MoreHorizontal, Puzzle, Sun, Trophy, Users, Utensils, Volume2, VolumeX, X } from "lucide-react";
 import { actions, BADGES, onBadgeEarned, useProgress } from "@/lib/progress";
 import { startSync } from "@/lib/sync";
 import { startBaniantree } from "@/lib/baniantree";
 import { registerOffline } from "@/lib/offline";
 import { celebrate } from "@/lib/celebrate";
-import { announceTap, hasTamilVoice, speak, stopSpeaking } from "@/lib/speech";
+import { announceTap, hasVoice, speak, stopSpeaking } from "@/lib/speech";
+import { HELLO, LANG_INFO, LANGS, t, type Lang, type UIKey } from "@/lib/i18n";
 import { Mascot } from "./Mascot";
 
-const NAV = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/world", label: "Explore World", short: "World", icon: Globe2 },
-  { href: "/explore", label: "Explore India", short: "India", icon: Compass },
-  { href: "/landmarks", label: "Landmarks 360", short: "Landmarks", icon: Landmark },
-  { href: "/cultures", label: "Cultures & Food", short: "Cultures", icon: Utensils },
-  { href: "/games", label: "Geography Challenges", short: "Games", icon: Gamepad2 },
-  { href: "/progress", label: "My Achievements", short: "Me", icon: Award },
+type NavItem = { href: string; label: UIKey; short?: UIKey; icon: typeof Home };
+// Labels are keys into the app's translations (src/lib/i18n.ts).
+const NAV: NavItem[] = [
+  { href: "/", label: "home", icon: Home },
+  { href: "/world", label: "exploreWorld", short: "shortWorld", icon: Globe2 },
+  { href: "/explore", label: "exploreIndia", short: "shortIndia", icon: Compass },
+  { href: "/landmarks", label: "landmarks", short: "shortLandmarks", icon: Landmark },
+  { href: "/cultures", label: "cultures", short: "shortCultures", icon: Utensils },
+  { href: "/books", label: "books", short: "shortBooks", icon: BookOpenText },
+  { href: "/games", label: "games", short: "shortGames", icon: Gamepad2 },
+  { href: "/progress", label: "achievements", short: "shortMe", icon: Award },
 ];
 // India learning pages live under Explore India; Parent Corner is for grown-ups.
-const EXTRA = [
-  { href: "/states", label: "Learn States", icon: BookOpen },
-  { href: "/districts", label: "Learn Districts", icon: MapIcon },
-  { href: "/puzzle", label: "Map Puzzles", icon: Puzzle },
-  { href: "/quiz", label: "Quiz Challenge", icon: Trophy },
-  { href: "/parent", label: "Parent Corner", icon: Users },
+const EXTRA: NavItem[] = [
+  { href: "/today", label: "placeOfDay", icon: Sun },
+  { href: "/states", label: "learnStates", icon: BookOpen },
+  { href: "/districts", label: "learnDistricts", icon: MapIcon },
+  { href: "/puzzle", label: "puzzles", icon: Puzzle },
+  { href: "/quiz", label: "quiz", icon: Trophy },
+  { href: "/parent", label: "parent", icon: Users },
 ];
 const MOBILE_MAIN = ["/", "/world", "/explore", "/games", "/progress"];
 /** Explore India stays highlighted on its learning pages. */
@@ -51,8 +56,19 @@ const M3_DESTS = [
   { id: "games", label: "Games", icon: "sports_esports", href: "/games" },
   { id: "me", label: "Me", icon: "military_tech", href: "/progress" },
 ];
-const m3Title = (path: string) =>
-  path === "/" ? "Map Explorer" : [...NAV, ...EXTRA].find((n) => n.href === path)?.label ?? null;
+const m3Title = (path: string, lang: Lang = "en") => {
+  if (path === "/") return "Map Explorer";
+  const n = [...NAV, ...EXTRA].find((x) => x.href === path);
+  return n ? t(lang, n.label) : null;
+};
+
+/** Switch the app language and say hello in it (or explain that the device has no voice for it). */
+function chooseLang(next: Lang) {
+  actions.setVoiceLang(next);
+  if (next === "en" || hasVoice(next)) speak(HELLO[next], { force: true, lang: next });
+  else speak(`This device has no ${LANG_INFO[next].english} voice, so I will keep speaking English.`, { force: true });
+}
+const nextLang = (l: Lang) => LANGS[(LANGS.indexOf(l) + 1) % LANGS.length];
 const m3Parent = (path: string) => "/" + (path.split("/")[1] ?? "");
 
 // ---------- iOS app mode (Apple HIG, from the shared Kolam iOS kit in public/ios) ----------
@@ -130,9 +146,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const m3 = useRef<M3 | null>(null);
   const stack = useRef<string[]>([]);
-  const nav = useRef({ path, more, router });
+  const nav = useRef({ path, more, router, lang: p.voiceLang });
   useEffect(() => {
-    nav.current = { path, more, router };
+    nav.current = { path, more, router, lang: p.voiceLang };
   });
   const ios = useRef<KolamIOSApi | null>(null);
   const iosActions = useRef<IOSAction[]>([]);
@@ -190,65 +206,54 @@ export default function AppShell({ children }: { children: ReactNode }) {
       const dest = IOS_TABS.find((d) => isActive(path, d.href) && (d.href !== "/" || path === "/"));
       const root = IOS_TABS.some((d) => d.href === path);
       io.tabBar.select(dest?.id ?? null);
-      const t = window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
         const heading = document.querySelector("main h1")?.textContent?.trim();
-        const title = m3Title(path) ?? heading ?? "Map Explorer";
+        const title = m3Title(path, nav.current.lang) ?? heading ?? "Map Explorer";
         const parent = m3Parent(path) === path ? "/" : m3Parent(path);
-        const backLabel = parent === "/" ? "Home" : [...NAV, ...EXTRA].find((n) => n.href === parent)?.label ?? "Back";
+        const backItem = [...NAV, ...EXTRA].find((n) => n.href === parent);
+        const backLabel = parent === "/" ? t(nav.current.lang, "home") : backItem ? t(nav.current.lang, backItem.label) : "Back";
         iosNav.current = {
-          title: root && path !== "/" ? (IOS_TABS.find((d) => d.href === path)?.label ?? title) : title,
+          title: root && path !== "/" ? (() => { const n = NAV.find((x) => x.href === path); return n ? t(nav.current.lang, n.short ?? n.label) : title; })() : title,
           large: root,
           back: root ? null : { label: backLabel.split(" ").pop() ?? "Back", onClick: () => (st.length > 1 ? window.history.back() : nav.current.router.push(parent)) },
         };
         io.navBar.set({ ...iosNav.current, actions: iosBarActions(root), keepTitle: true });
         io.enhance(document.querySelector("main"));
       }, 250);
-      return () => window.clearTimeout(t);
+      return () => window.clearTimeout(timer);
     }
     const c = m3.current;
     if (!c?.enabled) return;
     const dest = M3_DESTS.find((d) => isActive(path, d.href) && (d.href !== "/" || path === "/"));
     const root = M3_DESTS.some((d) => d.href === path);
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       c.setActive(dest?.id ?? null);
       c.setBack(!root);
-      c.setTitle(m3Title(path) ?? document.querySelector("main h1")?.textContent?.trim() ?? "Map Explorer");
+      c.setTitle(m3Title(path, nav.current.lang) ?? document.querySelector("main h1")?.textContent?.trim() ?? "Map Explorer");
     }, 250);
-    return () => window.clearTimeout(t);
-  }, [path]);
+    return () => window.clearTimeout(timer);
+  }, [path, p.voiceLang]);
   // iOS: the same three actions in the navigation bar (read aloud, voice language, More).
   useEffect(() => {
     const io = ios.current;
     if (!io) return;
     iosActions.current = [
-      { id: "iosRead", icon: p.readAloud ? "speaker.wave.2" : IOS_ICON.speakerOff, label: p.readAloud ? "Read aloud is on" : "Read aloud is off",
+      { id: "iosRead", icon: p.readAloud ? "speaker.wave.2" : IOS_ICON.speakerOff, label: t(p.voiceLang, p.readAloud ? "readOn" : "readOff"),
         onClick: () => { if (p.readAloud) stopSpeaking(); else speak("Okay! I will read things out loud for you.", { force: true }); actions.toggleReadAloud(); } },
-      { id: "iosLang", text: p.voiceLang === "ta" ? "த" : "EN", label: p.voiceLang === "ta" ? "Voice: Tamil. Switch to English" : "Voice: English. Switch to Tamil",
-        onClick: () => {
-          const next = p.voiceLang === "ta" ? "en" : "ta";
-          actions.setVoiceLang(next);
-          if (next === "en") speak("Okay! I will speak in English.", { force: true });
-          else if (hasTamilVoice()) speak("வணக்கம்! இனி பெயர்களைத் தமிழில் சொல்கிறேன்.", { force: true, lang: "ta" });
-          else speak("This device has no Tamil voice, so I will keep speaking English.", { force: true });
-        } },
-      { id: "iosMore", icon: IOS_ICON.grid, label: "More", onClick: () => setMore(true) },
+      { id: "iosLang", text: LANG_INFO[p.voiceLang].short, label: `Language: ${LANG_INFO[p.voiceLang].english}. Switch to ${LANG_INFO[nextLang(p.voiceLang)].english}`,
+        onClick: () => chooseLang(nextLang(p.voiceLang)) },
+      { id: "iosMore", icon: IOS_ICON.grid, label: t(p.voiceLang, "more"), onClick: () => setMore(true) },
     ];
     // Refresh the bar's buttons in place (the per-screen effect sets title and back).
     if (iosNav.current) io.navBar.set({ ...iosNav.current, actions: iosBarActions(iosNav.current.large), keepTitle: true });
   }, [p.readAloud, p.voiceLang]);
   useEffect(() => {
     m3.current?.setActions([
-      { id: "m3Read", icon: p.readAloud ? "volume_up" : "volume_off", label: p.readAloud ? "Read aloud is on" : "Read aloud is off",
+      { id: "m3Read", icon: p.readAloud ? "volume_up" : "volume_off", label: t(p.voiceLang, p.readAloud ? "readOn" : "readOff"),
         onClick: () => { if (p.readAloud) stopSpeaking(); else speak("Okay! I will read things out loud for you.", { force: true }); actions.toggleReadAloud(); } },
-      { id: "m3Lang", text: p.voiceLang === "ta" ? "த" : "EN", lang: p.voiceLang, label: p.voiceLang === "ta" ? "Voice: Tamil. Switch to English" : "Voice: English. Switch to Tamil",
-        onClick: () => {
-          const next = p.voiceLang === "ta" ? "en" : "ta";
-          actions.setVoiceLang(next);
-          if (next === "en") speak("Okay! I will speak in English.", { force: true });
-          else if (hasTamilVoice()) speak("வணக்கம்! இனி பெயர்களைத் தமிழில் சொல்கிறேன்.", { force: true, lang: "ta" });
-          else speak("This device has no Tamil voice, so I will keep speaking English.", { force: true });
-        } },
-      { id: "m3More", icon: "apps", label: "More", onClick: () => setMore(true) },
+      { id: "m3Lang", text: LANG_INFO[p.voiceLang].short, lang: p.voiceLang, label: `Language: ${LANG_INFO[p.voiceLang].english}. Switch to ${LANG_INFO[nextLang(p.voiceLang)].english}`,
+        onClick: () => chooseLang(nextLang(p.voiceLang)) },
+      { id: "m3More", icon: "apps", label: t(p.voiceLang, "more"), onClick: () => setMore(true) },
     ]);
   }, [p.readAloud, p.voiceLang]);
 
@@ -272,6 +277,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </Link>
         {NAV.map(({ href, label, icon: Icon }) => {
           const on = isActive(path, href);
+          const lang = p.voiceLang;
           return (
             <Link
               key={href}
@@ -281,7 +287,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               }`}
             >
               <Icon className="size-5" />
-              {label}
+              <span lang={lang}>{t(lang, label)}</span>
             </Link>
           );
         })}
@@ -290,15 +296,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
           href="/parent"
           className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-bold ${isActive(path, "/parent") ? "bg-primary-soft text-primary" : "text-ink-soft hover:bg-primary-soft"}`}
         >
-          <Users className="size-4" /> Parent Corner
+          <Users className="size-4" /> <span lang={p.voiceLang}>{t(p.voiceLang, "parent")}</span>
         </Link>
-        <ReadToggle on={p.readAloud} />
+        <ReadToggle on={p.readAloud} lang={p.voiceLang} />
         <VoiceLangToggle lang={p.voiceLang} />
         <div className="rounded-2xl bg-secondary-soft p-3 text-sm">
           <div className="flex items-center gap-2 font-display text-base font-bold text-[#8a5b00]">
-            <Flame className="size-5 text-accent" /> {p.streak.current || 0}-day streak
+            <Flame className="size-5 text-accent" /> {t(p.voiceLang, "streak", { n: p.streak.current || 0 })}
           </div>
-          <p className="mt-1 text-ink-soft">{p.points.toLocaleString()} points</p>
+          <p className="mt-1 text-ink-soft">{t(p.voiceLang, "points", { n: p.points.toLocaleString() })}</p>
         </div>
         </div>
       </aside>
@@ -311,7 +317,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span className="font-display text-lg font-extrabold text-primary">Map Explorer</span>
           </Link>
           <div className="flex items-center gap-2">
-          <ReadToggle on={p.readAloud} compact />
+          <ReadToggle on={p.readAloud} lang={p.voiceLang} compact />
           <VoiceLangToggle lang={p.voiceLang} compact />
           <span className="flex items-center gap-1 rounded-full bg-secondary-soft px-3 py-1 font-display text-sm font-bold text-[#8a5b00]">
             <Flame className="size-4 text-accent" /> {p.streak.current || 0}
@@ -320,7 +326,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 sm:px-6 lg:pb-10 lg:pt-8 xl:px-20">
-          {INDIA_PAGES.some((h) => path === h || (path.startsWith(h + "/") && h !== "/explore")) && <IndiaTabs path={path} />}
+          {INDIA_PAGES.some((h) => path === h || (path.startsWith(h + "/") && h !== "/explore")) && <IndiaTabs path={path} lang={p.voiceLang} />}
           {children}
         </main>
       </div>
@@ -331,11 +337,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {NAV.filter((n) => MOBILE_MAIN.includes(n.href)).map(({ href, label, short, icon: Icon }) => {
             const on = isActive(path, href);
             return (
-              <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold ${on ? "text-primary" : "text-ink-soft"}`}>
+              <Link key={href} href={href} lang={p.voiceLang} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold ${on ? "text-primary" : "text-ink-soft"}`}>
                 <span className={`grid h-8 w-12 place-items-center rounded-full ${on ? "bg-primary-soft" : ""}`}>
                   <Icon className="size-5" />
                 </span>
-                {short ?? label}
+                {t(p.voiceLang, short ?? label)}
               </Link>
             );
           })}
@@ -343,7 +349,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span className="grid h-8 w-12 place-items-center rounded-full">
               <MoreHorizontal className="size-5" />
             </span>
-            More
+            {t(p.voiceLang, "more")}
           </button>
         </div>
       </nav>
@@ -352,19 +358,19 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="m3-sheet fixed inset-0 z-50 bg-ink/30 lg:hidden" onClick={() => setMore(false)}>
           <div className="absolute inset-x-0 bottom-0 animate-pop rounded-t-3xl bg-white p-5 pb-8" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xl font-bold">More</h2>
-              <button type="button" aria-label="Close" onClick={() => setMore(false)} className="grid size-10 place-items-center rounded-full bg-bg">
+              <h2 className="text-xl font-bold">{t(p.voiceLang, "more")}</h2>
+              <button type="button" aria-label={t(p.voiceLang, "close")} onClick={() => setMore(false)} className="grid size-10 place-items-center rounded-full bg-bg">
                 <X className="size-5" />
               </button>
             </div>
-            <div className="ios-only mb-3 grid grid-cols-2 gap-3">
-              <ReadToggle on={p.readAloud} />
+            <div className="ios-only mb-3 grid gap-3">
+              <ReadToggle on={p.readAloud} lang={p.voiceLang} />
               <VoiceLangToggle lang={p.voiceLang} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[...NAV.filter((n) => !MOBILE_MAIN.includes(n.href)), ...EXTRA].map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl bg-bg px-4 py-4 font-display text-lg font-semibold">
-                  <Icon className="size-6 text-primary" /> {label}
+                <Link key={href} href={href} lang={p.voiceLang} className="flex items-center gap-3 rounded-2xl bg-bg px-4 py-4 font-display text-lg font-semibold">
+                  <Icon className="size-6 shrink-0 text-primary" /> {t(p.voiceLang, label)}
                 </Link>
               ))}
             </div>
@@ -394,7 +400,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function ReadToggle({ on, compact = false }: { on: boolean; compact?: boolean }) {
+function ReadToggle({ on, lang, compact = false }: { on: boolean; lang: Lang; compact?: boolean }) {
   const toggle = () => {
     if (on) stopSpeaking();
     else speak("Okay! I will read things out loud for you.", { force: true });
@@ -413,62 +419,81 @@ function ReadToggle({ on, compact = false }: { on: boolean; compact?: boolean })
       }`}
     >
       {on ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
-      {!compact && (on ? "Read aloud: on" : "Read aloud: off")}
+      {!compact && <span lang={lang}>{t(lang, on ? "readOn" : "readOff")}</span>}
     </button>
   );
 }
 
-/** Switch the read-aloud voice between English and Tamil (names and facts). */
-function VoiceLangToggle({ lang, compact = false }: { lang: "en" | "ta"; compact?: boolean }) {
-  const choose = (next: "en" | "ta") => {
-    actions.setVoiceLang(next);
-    if (next === "ta") {
-      if (hasTamilVoice()) speak("வணக்கம்! இனி பெயர்களைத் தமிழில் சொல்கிறேன்.", { force: true, lang: "ta" });
-      else speak("This device has no Tamil voice, so I will keep speaking English.", { force: true });
-    } else speak("Okay! I will speak in English.", { force: true });
-  };
-  return (
-    <div role="group" aria-label="Voice language" className={`flex rounded-full bg-bg p-1 ${compact ? "" : "w-full"}`}>
-      {(["en", "ta"] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          lang={l}
-          aria-pressed={lang === l}
-          onClick={() => choose(l)}
-          className={`rounded-full font-display font-bold transition ${compact ? "h-8 min-w-8 px-2 text-sm" : "flex-1 px-3 py-1.5"} ${
-            lang === l ? "bg-primary text-white" : "text-ink-soft"
-          }`}
+/**
+ * Pick the app language: English, Tamil, Hindi, Telugu, Kannada or Malayalam. Menus, state names and
+ * India quiz questions switch to it, and names and facts are read aloud in it when the device has a voice.
+ */
+function VoiceLangToggle({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+  if (compact)
+    return (
+      <label className="relative flex h-10 items-center rounded-full bg-bg px-1">
+        <span className="sr-only">Language</span>
+        <select
+          value={lang}
+          onChange={(e) => chooseLang(e.target.value as Lang)}
+          aria-label={`Language: ${LANG_INFO[lang].english}`}
+          className="h-8 appearance-none rounded-full bg-primary px-3 font-display text-sm font-bold text-white outline-none"
         >
-          {l === "en" ? (compact ? "EN" : "English") : compact ? "த" : "தமிழ்"}
-        </button>
-      ))}
+          {LANGS.map((l) => (
+            <option key={l} value={l} lang={l} className="bg-white text-ink">
+              {LANG_INFO[l].native}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  return (
+    <div role="group" aria-label={`${t(lang, "language")} / Language`} className="w-full rounded-2xl bg-bg p-1.5">
+      <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-ink-soft" lang={lang}>
+        {t(lang, "language")}
+      </p>
+      <div className="grid grid-cols-3 gap-1">
+        {LANGS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            lang={l}
+            aria-pressed={lang === l}
+            aria-label={`${LANG_INFO[l].native} (${LANG_INFO[l].english})`}
+            onClick={() => chooseLang(l)}
+            className={`rounded-xl px-1 py-1.5 font-display text-sm font-bold transition ${lang === l ? "bg-primary text-white" : "text-ink-soft hover:bg-primary-soft"}`}
+          >
+            {LANG_INFO[l].native}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-const INDIA_TABS = [
-  { href: "/explore", label: "India map" },
-  { href: "/maps", label: "Rivers & more" },
-  { href: "/states", label: "States" },
-  { href: "/districts", label: "Districts" },
-  { href: "/puzzle", label: "Puzzles" },
-  { href: "/quiz", label: "Quiz" },
+const INDIA_TABS: { href: string; label: UIKey }[] = [
+  { href: "/explore", label: "tabIndiaMap" },
+  { href: "/maps", label: "tabRivers" },
+  { href: "/states", label: "tabStates" },
+  { href: "/districts", label: "tabDistricts" },
+  { href: "/puzzle", label: "tabPuzzles" },
+  { href: "/quiz", label: "tabQuiz" },
 ];
 /** Explore India's own little menu, shown on all its pages. */
-function IndiaTabs({ path }: { path: string }) {
+function IndiaTabs({ path, lang }: { path: string; lang: Lang }) {
   return (
     <nav aria-label="Explore India" className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]">
-      {INDIA_TABS.map((t) => {
-        const on = path === t.href || path.startsWith(t.href + "/");
+      {INDIA_TABS.map((tab) => {
+        const on = path === tab.href || path.startsWith(tab.href + "/");
         return (
           <Link
-            key={t.href}
-            href={t.href}
+            key={tab.href}
+            href={tab.href}
+            lang={lang}
             aria-current={on ? "page" : undefined}
             className={`shrink-0 rounded-xl px-4 py-2 font-display font-semibold ${on ? "bg-primary text-white" : "text-ink-soft hover:bg-primary-soft"}`}
           >
-            {t.label}
+            {t(lang, tab.label)}
           </Link>
         );
       })}

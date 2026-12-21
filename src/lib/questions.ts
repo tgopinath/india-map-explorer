@@ -4,10 +4,12 @@
 import { getDistricts, getState, sample, shortCapital, shuffle, STATES, type StateInfo } from "./content";
 import { CONTINENTS, COUNTRIES, getCountry, isCountry } from "./world";
 import { FOODS, gamePool, LANDMARKS, mediaFor } from "./explorer";
+import { promptAll, type Lang } from "./i18n";
 
+/** `say`: the prompt in every app language (India questions only; others are English). */
 export type Question =
-  | { kind: "mcq"; id: string; prompt: string; map: "india" | "district" | "world" | "globe" | "none"; highlight: string | null; options: string[]; answer: string; key: string; explain: string; image?: string; optionFlags?: string[] }
-  | { kind: "tap"; id: string; prompt: string; map: "india" | "district" | "world" | "globe"; answer: string; key: string; explain: string };
+  | { kind: "mcq"; id: string; prompt: string; say?: Record<Lang, string>; map: "india" | "district" | "world" | "globe" | "none"; highlight: string | null; options: string[]; answer: string; key: string; explain: string; image?: string; optionFlags?: string[] }
+  | { kind: "tap"; id: string; prompt: string; say?: Record<Lang, string>; map: "india" | "district" | "world" | "globe"; answer: string; key: string; explain: string };
 
 /** Pick distractors close to the answer first (neighbours, same region) so questions make kids think. */
 function nearFirst<T>(pool: T[], near: T[], n: number) {
@@ -25,6 +27,7 @@ export function identifyStateQs(n = 10): Question[] {
       kind: "mcq",
       id: `id-${s.id}`,
       prompt: "Which state or Union Territory is glowing?",
+      say: promptAll("identifyState", {}),
       map: "india",
       highlight: s.id,
       options: shuffle([s.id, ...others]).map((id) => getState(id)!.name),
@@ -50,6 +53,7 @@ export function capitalMcqQs(n = 5): Question[] {
       kind: "mcq",
       id: `cap-${s.id}`,
       prompt: `What is the capital of ${s.name}?`,
+      say: promptAll("capitalOf", { state: s.id }),
       map: "india",
       highlight: s.id,
       options: shuffle([s, ...others]).map(shortCapital),
@@ -65,6 +69,7 @@ export function findCapitalQs(n = 10): Question[] {
     kind: "tap",
     id: `fc-${s.id}`,
     prompt: `${shortCapital(s)} is a capital city. Tap its ${s.type === "ut" ? "Union Territory" : "state"}!`,
+    say: { ...promptAll("findCapital", { capital: s.id }), en: `${shortCapital(s)} is a capital city. Tap its ${s.type === "ut" ? "Union Territory" : "state"}!` },
     map: "india",
     answer: s.id,
     key: `capital:${s.id}`,
@@ -85,6 +90,7 @@ export function neighbourMcqQs(n = 5): Question[] {
       kind: "mcq",
       id: `nb-${s.id}`,
       prompt: `Which of these is a neighbour of ${s.name}?`,
+      say: promptAll("neighbourOf", { state: s.id }),
       map: "india",
       highlight: s.id,
       options: shuffle([right, ...wrong]).map((id) => getState(id)!.name),
@@ -104,6 +110,7 @@ export function districtMcqQs(stateId: string, n = 10): Question[] {
       kind: "mcq",
       id: `dm-${d.id}`,
       prompt: "Which district is glowing?",
+      say: promptAll("identifyDistrict", {}),
       map: "district",
       highlight: d.id,
       options: shuffle([d.id, ...others]).map(nameOf),
@@ -119,6 +126,7 @@ export function districtTapQs(stateId: string, n = 10): Question[] {
     kind: "tap",
     id: `dt-${d.id}`,
     prompt: `Where is ${d.name}? Tap it on the map!`,
+    say: promptAll("whereDistrict", { district: { en: d.name, ta: d.ta?.name } }),
     map: "district",
     answer: d.id,
     key: `district:${stateId}:${d.id}`,

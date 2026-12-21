@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowLeft, BadgeCheck, ChevronDown, ChevronUp, Info, Sta
 import type { DataStatus } from "@/lib/content";
 import { speakLines } from "@/lib/speech";
 import { useProgress } from "@/lib/progress";
+import { stateNameIn } from "@/lib/i18n";
 
 type Tone = "primary" | "secondary" | "success" | "accent" | "ghost" | "white";
 
@@ -243,13 +244,18 @@ export function SpeakButton({ label, onSpeak, className = "", tone = "primary" }
   );
 }
 
-/** Tamil name under an English one — only shown when the child has chosen Tamil. */
-export function TamilName({ text, className = "" }: { text?: string | null; className?: string }) {
+/**
+ * The local-language name under an English one, shown when the child has chosen a language other than
+ * English. States (stateId) have names in every app language; districts only have Tamil (`text`).
+ */
+export function TamilName({ text, stateId, className = "" }: { text?: string | null; stateId?: string; className?: string }) {
   const lang = useProgress().voiceLang;
-  if (!text || lang !== "ta") return null;
+  if (lang === "en") return null;
+  const name = stateId ? stateNameIn(stateId, lang) : lang === "ta" ? text : null;
+  if (!name || (stateId && name === stateNameIn(stateId, "en"))) return null;
   return (
-    <p lang="ta" className={className}>
-      {text}
+    <p lang={lang} className={className}>
+      {name}
     </p>
   );
 }

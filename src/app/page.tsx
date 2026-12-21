@@ -13,6 +13,10 @@ import { STATE_FILLS, useWorldMap } from "@/lib/geo";
 import { missionState } from "@/lib/missions";
 import { levelFor, useProgress, useToday } from "@/lib/progress";
 import { continentColour, countryName, getCountry } from "@/lib/world";
+import { placeOfDay } from "@/lib/today";
+import { stateNameIn, t } from "@/lib/i18n";
+import { BOOKS } from "@/data/books";
+import BookArt from "@/components/BookArt";
 
 const MARKERS: GlobeMarker[] = LANDMARKS.flatMap((l) => (mediaFor(l.id)?.coords ? [{ id: l.id, coords: mediaFor(l.id)!.coords!, label: l.name }] : []));
 
@@ -117,6 +121,30 @@ export default function Home() {
             Tamil Nadu districts: {p.districtsLearned[PILOT_STATE]?.length ?? 0}/{tnTotal}
           </p>
         </Card>
+      </section>
+
+      {/* Place of the Day + story books */}
+      <section className="grid gap-4 md:grid-cols-2">
+        <Link href="/today" className="flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary-soft text-3xl" aria-hidden>☀️</span>
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-ink-soft" lang={p.voiceLang}>{t(p.voiceLang, "placeOfDay")}</span>
+            <span className="block font-display text-2xl font-extrabold leading-tight text-primary" lang={p.voiceLang}>
+              {day ? stateNameIn(placeOfDay(day).id, p.voiceLang) : "…"}
+            </span>
+          </span>
+          <ArrowRight className="ml-auto size-5 shrink-0 text-primary" />
+        </Link>
+        <Link href="/books" className="flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] bg-white p-3 pr-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <BookArt scene={BOOKS[1].cover} className="h-20 w-32 shrink-0 rounded-2xl" label="" />
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-ink-soft" lang={p.voiceLang}>{t(p.voiceLang, "books")}</span>
+            <span className="block font-display text-xl font-extrabold leading-tight text-primary">
+              {p.booksRead.length}/{BOOKS.length} 📚
+            </span>
+          </span>
+          <ArrowRight className="ml-auto size-5 shrink-0 text-primary" />
+        </Link>
       </section>
 
       {/* Sections */}

@@ -2,6 +2,7 @@
 import { STATES } from "@/lib/content";
 import { COUNTRIES, CONTINENTS } from "@/lib/world";
 import { LANDMARKS } from "@/lib/explorer";
+import { BOOKS } from "@/data/books";
 
 const GAMES = ["continent-challenge", "daily", "district-explorer", "find-capital", "find-country", "food-explorer", "guess-capital", "identify-country", "identify-state", "landmark-detective", "match-flags", "neighbours"];
 
@@ -13,7 +14,8 @@ export function registerOffline() {
 /** Every page in the app, plus the map data files. India first, so a short save still covers it. */
 export function offlinePaths(): string[] {
   return [
-    "/", "/explore", "/states", "/districts", "/puzzle", "/games", "/quiz", "/progress", "/world", "/landmarks", "/cultures",
+    "/", "/explore", "/states", "/districts", "/puzzle", "/games", "/quiz", "/progress", "/world", "/landmarks", "/cultures", "/books", "/today",
+    ...BOOKS.map((b) => `/books/${b.id}`),
     "/data/india.topo.json", "/data/world.topo.json",
     ...STATES.flatMap((s) => [`/states/${s.id}`, `/districts/${s.id}`, `/puzzle/${s.id}`, `/data/districts/${s.id}.topo.json`]),
     "/puzzle/india",
