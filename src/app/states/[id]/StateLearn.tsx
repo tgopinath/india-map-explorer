@@ -47,10 +47,10 @@ export default function StateLearn({ id }: { id: string }) {
             <DataStatusBadge status={s.dataStatus} issues={s.issues} />
             <span>White lines are district borders.</span>
           </div>
-          <Card className="grid grid-cols-2 p-0">
+          <Card className="grid grid-cols-1 p-0 sm:grid-cols-2">
             <Fact icon={Landmark} tint="text-primary" label="Capital" value={s.capital} />
-            <Fact icon={MapIcon} tint="text-success" label="Districts" value={districtsLabel(s.districtCount)} className="border-s border-line" />
-            <Fact icon={Languages} tint="text-[#7b55e0]" label="Official languages" value={s.languages.join(", ")} className="col-span-2 border-t border-line" />
+            <Fact icon={MapIcon} tint="text-success" label="Districts" value={districtsLabel(s.districtCount)} className="border-t border-line sm:border-t-0 sm:border-s" />
+            <Fact icon={Languages} tint="text-[#7b55e0]" label="Official languages" value={s.languages.join(", ")} className="border-t border-line sm:col-span-2" />
           </Card>
           <div className="grid grid-cols-2 gap-3">
             <LinkButton href={`/districts/${s.id}`}>
@@ -127,7 +127,7 @@ function Fact({ icon: Icon, tint, label, value, className = "" }: { icon: typeof
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-ink-soft">{label}</p>
-        <p className="font-display text-lg font-bold leading-snug [overflow-wrap:break-word]">{value}</p>
+        <p dir="auto" className="font-display text-lg font-bold leading-snug [overflow-wrap:break-word]">{value}</p>
       </div>
     </div>
   );
