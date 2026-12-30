@@ -34,7 +34,7 @@ function pickVoice(lang: Lang) {
         null
       : all.find((v) => norm(v) === tag) ??
         all.find((v) => norm(v).split("-")[0] === base) ??
-        all.find((v) => new RegExp(LANG_INFO[lang].english, "i").test(v.name)) ??
+        all.find((v) => new RegExp(LANG_INFO[lang].english.split(" (")[0], "i").test(v.name)) ??
         null;
   return cache[lang]!;
 }
@@ -46,7 +46,8 @@ export const hasTamilVoice = () => hasVoice("ta");
 /** False until the browser has listed its voices (they load asynchronously). */
 export const voicesLoaded = () => speechSupported() && window.speechSynthesis.getVoices().length > 0;
 
-const RATE: Record<Lang, number> = { en: 0.78, ta: 0.75, hi: 0.8, te: 0.75, kn: 0.75, ml: 0.72 };
+const RATE: Partial<Record<Lang, number>> = { en: 0.78, ta: 0.75, hi: 0.8, te: 0.75, kn: 0.75, ml: 0.72 };
+const rateOf = (l: Lang) => RATE[l] ?? 0.8;
 
 let last = { text: "", at: 0 };
 
@@ -64,7 +65,7 @@ export function speak(text: string, { force = false, lang = "en" as Lang, rate }
   const v = pickVoice(lang);
   if (v) u.voice = v;
   u.lang = v?.lang ?? LANG_INFO[lang].voice;
-  u.rate = rate ?? RATE[lang];
+  u.rate = rate ?? rateOf(lang);
   u.pitch = 1.1;
   synth.speak(u);
 }
@@ -104,7 +105,7 @@ export function readWithWords(
   const v = pickVoice(lang);
   if (v) u.voice = v;
   u.lang = v?.lang ?? LANG_INFO[lang].voice;
-  u.rate = rate ?? RATE[lang] - 0.05;
+  u.rate = rate ?? rateOf(lang) - 0.05;
   u.pitch = 1.08;
   let stopped = false;
   let gotBoundary = false;

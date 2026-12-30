@@ -295,7 +295,7 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
                       type="button"
                       disabled={answered}
                       onClick={() => answer(o)}
-                      className={`choice-3d flex min-h-12 min-w-0 flex-1 items-center justify-between rounded-2xl border-2 px-4 py-3 text-left font-display text-lg font-bold ${
+                      className={`choice-3d flex min-h-12 min-w-0 flex-1 items-center justify-between rounded-2xl border-2 px-4 py-3 text-start font-display text-lg font-bold ${
                         state === "right"
                           ? "is-right border-success bg-success text-white"
                           : state === "wrong"
@@ -364,7 +364,7 @@ export function Results({ r, onRetry, backHref, backLabel }: { r: RunResult; onR
           <Stars count={r.stars} size="size-11" />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 text-left sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 text-start sm:grid-cols-3">
         {[
           ["Questions", r.total],
           ["Correct", r.correct],

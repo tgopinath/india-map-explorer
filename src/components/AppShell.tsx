@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Award, BookOpen, BookOpenText, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Map as MapIcon, MoreHorizontal, Puzzle, Sun, Trophy, Users, Utensils, Volume2, VolumeX, X } from "lucide-react";
+import { Award, BookOpen, BookOpenText, Compass, Gamepad2, Globe2, Flame, Home, Landmark, Languages, Map as MapIcon, MoreHorizontal, Puzzle, Sun, Trophy, Users, Utensils, Volume2, VolumeX, X } from "lucide-react";
 import { actions, BADGES, onBadgeEarned, useProgress } from "@/lib/progress";
 import { startSync } from "@/lib/sync";
 import { startBaniantree } from "@/lib/baniantree";
 import { registerOffline } from "@/lib/offline";
 import { celebrate } from "@/lib/celebrate";
 import { announceTap, hasVoice, speak, stopSpeaking } from "@/lib/speech";
-import { HELLO, LANG_INFO, LANGS, t, type Lang, type UIKey } from "@/lib/i18n";
+import { helloIn, htmlAttrs, LANG_INFO, t, type Lang, type UIKey } from "@/lib/i18n";
+import { ensurePack } from "@/lib/i18n-load";
+import { LanguagePicker } from "./LanguagePicker";
 import { Mascot } from "./Mascot";
 
 type NavItem = { href: string; label: UIKey; short?: UIKey; icon: typeof Home };
@@ -63,12 +65,14 @@ const m3Title = (path: string, lang: Lang = "en") => {
 };
 
 /** Switch the app language and say hello in it (or explain that the device has no voice for it). */
-function chooseLang(next: Lang) {
+async function chooseLang(next: Lang) {
   actions.setVoiceLang(next);
-  if (next === "en" || hasVoice(next)) speak(HELLO[next], { force: true, lang: next });
+  await ensurePack(next);
+  if (next === "en" || hasVoice(next)) speak(helloIn(next), { force: true, lang: next });
   else speak(`This device has no ${LANG_INFO[next].english} voice, so I will keep speaking English.`, { force: true });
 }
-const nextLang = (l: Lang) => LANGS[(LANGS.indexOf(l) + 1) % LANGS.length];
+// The language picker is opened from several places (header pill, sidebar, M3 and iOS bar buttons).
+let openPicker: () => void = () => {};
 const m3Parent = (path: string) => "/" + (path.split("/")[1] ?? "");
 
 // ---------- iOS app mode (Apple HIG, from the shared Kolam iOS kit in public/ios) ----------
@@ -112,6 +116,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const p = useProgress();
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string[] | null>(null);
+  const [picker, setPicker] = useState(false);
+  useEffect(() => {
+    openPicker = () => setPicker(true);
+  }, []);
+  // <html lang dir>: right-to-left for Urdu, Kashmiri, Sindhi and Arabic (the boot script in layout.tsx
+  // sets the same before the first paint).
+  useEffect(() => {
+    const a = htmlAttrs(p.voiceLang);
+    document.documentElement.lang = a.lang;
+    document.documentElement.dir = a.dir;
+  }, [p.voiceLang]);
 
   // Count learning time while the app is visible.
   useEffect(() => {
@@ -240,8 +255,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     iosActions.current = [
       { id: "iosRead", icon: p.readAloud ? "speaker.wave.2" : IOS_ICON.speakerOff, label: t(p.voiceLang, p.readAloud ? "readOn" : "readOff"),
         onClick: () => { if (p.readAloud) stopSpeaking(); else speak("Okay! I will read things out loud for you.", { force: true }); actions.toggleReadAloud(); } },
-      { id: "iosLang", text: LANG_INFO[p.voiceLang].short, label: `Language: ${LANG_INFO[p.voiceLang].english}. Switch to ${LANG_INFO[nextLang(p.voiceLang)].english}`,
-        onClick: () => chooseLang(nextLang(p.voiceLang)) },
+      { id: "iosLang", text: LANG_INFO[p.voiceLang].short, label: `Language: ${LANG_INFO[p.voiceLang].english}. Choose a language`,
+        onClick: () => openPicker() },
       { id: "iosMore", icon: IOS_ICON.grid, label: t(p.voiceLang, "more"), onClick: () => setMore(true) },
     ];
     // Refresh the bar's buttons in place (the per-screen effect sets title and back).
@@ -251,8 +266,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
     m3.current?.setActions([
       { id: "m3Read", icon: p.readAloud ? "volume_up" : "volume_off", label: t(p.voiceLang, p.readAloud ? "readOn" : "readOff"),
         onClick: () => { if (p.readAloud) stopSpeaking(); else speak("Okay! I will read things out loud for you.", { force: true }); actions.toggleReadAloud(); } },
-      { id: "m3Lang", text: LANG_INFO[p.voiceLang].short, lang: p.voiceLang, label: `Language: ${LANG_INFO[p.voiceLang].english}. Switch to ${LANG_INFO[nextLang(p.voiceLang)].english}`,
-        onClick: () => chooseLang(nextLang(p.voiceLang)) },
+      { id: "m3Lang", text: LANG_INFO[p.voiceLang].short, lang: p.voiceLang, label: `Language: ${LANG_INFO[p.voiceLang].english}. Choose a language`,
+        onClick: () => openPicker() },
       { id: "m3More", icon: "apps", label: t(p.voiceLang, "more"), onClick: () => setMore(true) },
     ]);
   }, [p.readAloud, p.voiceLang]);
@@ -267,7 +282,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="m3-web sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-r border-line bg-white px-4 py-5 lg:flex">
+      <aside className="m3-web sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-1 border-e border-line bg-white px-4 py-5 lg:flex">
         <Link href="/" className="mb-4 flex items-center gap-2 px-2">
           <Mascot size={48} />
           <span className="leading-tight">
@@ -378,6 +393,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
+      {picker && (
+        <LanguagePicker
+          lang={p.voiceLang}
+          onClose={() => setPicker(false)}
+          onPick={(l) => {
+            setPicker(false);
+            void chooseLang(l);
+          }}
+        />
+      )}
+
       {toast && (
         <div className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-md animate-pop rounded-3xl bg-white p-4 shadow-[0_20px_50px_-12px_rgba(31,42,68,0.35)]" role="status">
           <div className="flex items-center gap-3">
@@ -424,50 +450,35 @@ function ReadToggle({ on, lang, compact = false }: { on: boolean; lang: Lang; co
   );
 }
 
-/**
- * Pick the app language: English, Tamil, Hindi, Telugu, Kannada or Malayalam. Menus, state names and
- * India quiz questions switch to it, and names and facts are read aloud in it when the device has a voice.
- */
+/** The current language; tapping opens the language picker (search, Indian and world groups). */
 function VoiceLangToggle({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
+  const a = htmlAttrs(lang);
   if (compact)
     return (
-      <label className="relative flex h-10 items-center rounded-full bg-bg px-1">
-        <span className="sr-only">Language</span>
-        <select
-          value={lang}
-          onChange={(e) => chooseLang(e.target.value as Lang)}
-          aria-label={`Language: ${LANG_INFO[lang].english}`}
-          className="h-8 appearance-none rounded-full bg-primary px-3 font-display text-sm font-bold text-white outline-none"
-        >
-          {LANGS.map((l) => (
-            <option key={l} value={l} lang={l} className="bg-white text-ink">
-              {LANG_INFO[l].native}
-            </option>
-          ))}
-        </select>
-      </label>
+      <button
+        type="button"
+        onClick={() => openPicker()}
+        aria-label={`${t(lang, "language")}: ${LANG_INFO[lang].native} (${LANG_INFO[lang].english})`}
+        aria-haspopup="dialog"
+        className="grid h-8 min-w-10 place-items-center rounded-full bg-primary px-3 font-display text-sm font-bold text-white"
+      >
+        <span lang={a.lang} dir={a.dir}>{LANG_INFO[lang].short}</span>
+      </button>
     );
   return (
-    <div role="group" aria-label={`${t(lang, "language")} / Language`} className="w-full rounded-2xl bg-bg p-1.5">
-      <p className="px-2 pb-1 text-xs font-bold uppercase tracking-wide text-ink-soft" lang={lang}>
-        {t(lang, "language")}
-      </p>
-      <div className="grid grid-cols-3 gap-1">
-        {LANGS.map((l) => (
-          <button
-            key={l}
-            type="button"
-            lang={l}
-            aria-pressed={lang === l}
-            aria-label={`${LANG_INFO[l].native} (${LANG_INFO[l].english})`}
-            onClick={() => chooseLang(l)}
-            className={`rounded-xl px-1 py-1.5 font-display text-sm font-bold transition ${lang === l ? "bg-primary text-white" : "text-ink-soft hover:bg-primary-soft"}`}
-          >
-            {LANG_INFO[l].native}
-          </button>
-        ))}
-      </div>
-    </div>
+    <button
+      type="button"
+      onClick={() => openPicker()}
+      aria-haspopup="dialog"
+      aria-label={`${t(lang, "language")} / Language: ${LANG_INFO[lang].native} (${LANG_INFO[lang].english})`}
+      className="flex w-full items-center justify-between gap-2 rounded-2xl bg-bg px-3 py-2.5 text-start"
+    >
+      <span className="min-w-0">
+        <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft" lang={a.lang}>{t(lang, "language")}</span>
+        <span className="block truncate font-display text-[17px] font-bold text-primary" lang={a.lang} dir={a.dir}>{LANG_INFO[lang].native}</span>
+      </span>
+      <Languages className="size-5 shrink-0 text-primary" />
+    </button>
   );
 }
 

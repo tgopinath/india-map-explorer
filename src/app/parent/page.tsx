@@ -131,7 +131,7 @@ export default function ParentPage() {
         <Card>
           <h2 className="mb-3 text-xl font-bold">Quiz scores</h2>
           {p.quizzes.length ? (
-            <table className="w-full text-left">
+            <table className="w-full text-start">
               <thead className="text-sm text-ink-soft">
                 <tr><th className="pb-2">Date</th><th className="pb-2">Level</th><th className="pb-2">Correct</th><th className="pb-2">Score</th><th className="pb-2">Time</th></tr>
               </thead>
@@ -190,7 +190,7 @@ export default function ParentPage() {
                 role="radio"
                 aria-checked={p.difficulty === id}
                 onClick={() => actions.setDifficulty(id)}
-                className={`rounded-2xl border-2 px-4 py-3 text-left ${p.difficulty === id ? "border-primary bg-primary-soft" : "border-line bg-white"}`}
+                className={`rounded-2xl border-2 px-4 py-3 text-start ${p.difficulty === id ? "border-primary bg-primary-soft" : "border-line bg-white"}`}
               >
                 <span className="block font-display text-lg font-bold">{label}</span>
                 <span className="text-sm text-ink-soft">{text}</span>

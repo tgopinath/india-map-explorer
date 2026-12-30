@@ -23,7 +23,7 @@ function Picture({ g, india, world }: { g: Game; india: RegionFeature[] | null; 
       return (
         <div className="relative">
           <StateLocator id="madhya-pradesh" features={india} colour="#ff8b5c" size={104} />
-          <span className="absolute -right-3 top-6 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-accent shadow-md">?</span>
+          <span className="absolute -end-3 top-6 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-accent shadow-md">?</span>
         </div>
       );
     case "find-capital":
@@ -31,7 +31,7 @@ function Picture({ g, india, world }: { g: Game; india: RegionFeature[] | null; 
         <div className="relative">
           <StateLocator id="rajasthan" features={india} colour="#ffc857" size={104} />
           <MapPin className="absolute left-[26px] top-[34px] size-8 fill-accent text-white drop-shadow" />
-          <Landmark className="absolute -right-3 bottom-2 size-9 rounded-full bg-white p-1.5 text-[#c58a00] shadow-md" />
+          <Landmark className="absolute -end-3 bottom-2 size-9 rounded-full bg-white p-1.5 text-[#c58a00] shadow-md" />
         </div>
       );
     case "district-explorer":
@@ -71,21 +71,21 @@ function Picture({ g, india, world }: { g: Game; india: RegionFeature[] | null; 
       return (
         <div className="relative">
           <Flag id="jp" size={110} />
-          <span className="absolute -bottom-3 -right-4 rounded-full bg-white px-3 py-1 font-display text-lg font-extrabold text-[#b47c00] shadow-md">Tokyo?</span>
+          <span className="absolute -bottom-3 -end-4 rounded-full bg-white px-3 py-1 font-display text-lg font-extrabold text-[#b47c00] shadow-md">Tokyo?</span>
         </div>
       );
     case "landmark-detective":
       return (
         <div className="relative w-44">
           <Photo id="taj-mahal" alt="" credit={false} ratio="aspect-[16/10]" />
-          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-[#7b55e0] shadow-md">?</span>
+          <span className="absolute -end-3 -top-3 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-[#7b55e0] shadow-md">?</span>
         </div>
       );
     case "food-explorer":
       return (
         <div className="relative w-44">
           <Photo id="sushi" alt="" credit={false} ratio="aspect-[16/10]" />
-          <span className="absolute -right-3 -top-3 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-success shadow-md">?</span>
+          <span className="absolute -end-3 -top-3 grid size-9 place-items-center rounded-full bg-white font-display text-2xl font-extrabold text-success shadow-md">?</span>
         </div>
       );
     case "daily":
@@ -141,7 +141,7 @@ export function GameCards({ ids, group, className = "grid gap-4 sm:grid-cols-2 l
                   </div>
                 </div>
               </Link>
-              <SpeakButton label={`Hear ${g.title}`} onSpeak={() => speak(`${g.title}. ${g.blurb}.`, { force: true })} tone="white" className="absolute right-3 top-3" />
+              <SpeakButton label={`Hear ${g.title}`} onSpeak={() => speak(`${g.title}. ${g.blurb}.`, { force: true })} tone="white" className="absolute end-3 top-3" />
             </div>
           );
         })}

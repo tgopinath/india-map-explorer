@@ -61,11 +61,11 @@ export default function BooksPage() {
             >
               <div className="relative">
                 <BookArt scene={b.cover} className="block aspect-[8/5] w-full" label={b.title.en} />
-                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-sm font-bold" lang={lang}>
+                <span className="absolute start-3 top-3 rounded-full bg-white/90 px-3 py-1 text-sm font-bold" lang={lang}>
                   {stateNameIn(b.stateId, lang)}
                 </span>
                 {done && (
-                  <span className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-success text-white" aria-label="Read">
+                  <span className="absolute end-3 top-3 grid size-9 place-items-center rounded-full bg-success text-white" aria-label="Read">
                     <Check className="size-5" strokeWidth={3} />
                   </span>
                 )}

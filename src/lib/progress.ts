@@ -5,7 +5,8 @@
 // under a random device id.
 
 import { useSyncExternalStore } from "react";
-import { isLang, type Lang } from "./i18n";
+import { hasPack, isLang, type Lang } from "./i18n";
+import { ensurePack } from "./i18n-load";
 
 export type PuzzleLevel = "easy" | "medium" | "hard";
 export type QuizLevel = "beginner" | "intermediate" | "advanced";
@@ -106,11 +107,26 @@ function read(): Progress {
   } catch {
     current = emptyProgress();
   }
+  loadLang(current.voiceLang);
   return current;
+}
+
+/**
+ * Fetch the language's pack if needed; when it arrives, hand out a fresh snapshot so every component
+ * that reads progress (and so the app language) draws again with the translated text.
+ */
+function loadLang(lang: Lang) {
+  if (hasPack(lang)) return;
+  void ensurePack(lang).then(() => {
+    if (!current || !hasPack(lang)) return;
+    current = { ...current };
+    listeners.forEach((l) => l());
+  });
 }
 
 function write(next: Progress) {
   current = next;
+  loadLang(next.voiceLang);
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {

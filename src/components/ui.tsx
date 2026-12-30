@@ -70,7 +70,7 @@ export function PageHeader({
           ))}
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-extrabold leading-tight text-ink sm:text-4xl">{title}</h1>
+            <h1 className="min-w-0 text-3xl font-extrabold leading-tight text-ink [overflow-wrap:break-word] hyphens-auto sm:text-4xl">{title}</h1>
             <button
               type="button"
               onClick={() => speakLines([title, typeof subtitle === "string" ? subtitle : ""], { force: true })}
@@ -146,7 +146,7 @@ export function DataStatusBadge({ status, issues = [], full = false }: { status:
       </button>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-60 max-w-[calc(100vw-9.5rem)] rounded-2xl bg-ink px-3 py-2 text-sm font-semibold leading-snug text-white shadow-lg transition ${
+        className={`pointer-events-none absolute bottom-full start-0 z-30 mb-2 w-60 max-w-[calc(100vw-9.5rem)] rounded-2xl bg-ink px-3 py-2 text-sm font-semibold leading-snug text-white shadow-lg transition ${
           open ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
         }`}
       >

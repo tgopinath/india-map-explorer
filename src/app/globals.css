@@ -1,6 +1,24 @@
 @import "tailwindcss";
 
 /* Design tokens. The app is a bright, light-only learning space for kids. */
+/* Scripts of the app's languages ("Map Script", after the Latin fonts in every font stack). Each face covers
+   only its own script's letters (unicode-range), so the browser downloads a file only when text in that
+   script is on screen: an English page loads none of them. A font already on the device is used first
+   (local()). Noto fonts, SIL Open Font License (public/fonts/OFL.txt). Japanese, Chinese and Cyrillic use
+   the device's own fonts. public/sw.js keeps every downloaded font for offline play. */
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Bengali"), url("/fonts/noto-sans-bengali.woff2") format("woff2"); unicode-range: U+0980-09FF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Devanagari"), url("/fonts/noto-sans-devanagari.woff2") format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Gujarati"), url("/fonts/noto-sans-gujarati.woff2") format("woff2"); unicode-range: U+0A80-0AFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Gurmukhi"), url("/fonts/noto-sans-gurmukhi.woff2") format("woff2"); unicode-range: U+0A00-0A7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Oriya"), url("/fonts/noto-sans-oriya.woff2") format("woff2"); unicode-range: U+0B00-0B7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Tamil"), url("/fonts/noto-sans-tamil.woff2") format("woff2"); unicode-range: U+0B80-0BFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Telugu"), url("/fonts/noto-sans-telugu.woff2") format("woff2"); unicode-range: U+0C00-0C7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Kannada"), url("/fonts/noto-sans-kannada.woff2") format("woff2"); unicode-range: U+0C80-0CFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Malayalam"), url("/fonts/noto-sans-malayalam.woff2") format("woff2"); unicode-range: U+0D00-0D7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Naskh Arabic"), url("/fonts/noto-naskh-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 400; font-display: swap; src: local("Noto Sans Ol Chiki"), url("/fonts/noto-sans-ol-chiki-400.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 700 900; font-display: swap; src: local("Noto Sans Ol Chiki"), url("/fonts/noto-sans-ol-chiki-700.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
+
 @theme {
   --color-primary: #356ae6;
   --color-primary-dark: #2450bd;
@@ -20,8 +38,8 @@
   --color-line: #e3e8f2;
   --color-sea: #e8f3fb;
 
-  --font-display: "BT Emoji", var(--font-baloo), "Baloo 2", system-ui, sans-serif;
-  --font-sans: "BT Emoji", var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --font-display: "BT Emoji", var(--font-baloo), "Baloo 2", "Map Script", system-ui, sans-serif;
+  --font-sans: "BT Emoji", var(--font-nunito), "Nunito", "Map Script", system-ui, sans-serif;
 
   --radius-card: 1.5rem;
   --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(31, 42, 68, 0.05), 0 2px 0 rgba(31, 42, 68, 0.04), 0 12px 28px -14px rgba(31, 42, 68, 0.24);
@@ -199,8 +217,8 @@ h1, h2, h3, .font-display {
    the kit starts). The app's own colours point at the generated M3 roles; its kid-friendly fonts stay. */
 html.k-android .m3-web { display: none !important; }
 html.k-android.k-app {
-  --md-ref-typeface-brand: var(--font-baloo), "Baloo 2", system-ui, sans-serif;
-  --md-ref-typeface-plain: var(--font-nunito), "Nunito", system-ui, sans-serif;
+  --md-ref-typeface-brand: var(--font-baloo), "Baloo 2", "Map Script", system-ui, sans-serif;
+  --md-ref-typeface-plain: var(--font-nunito), "Nunito", "Map Script", system-ui, sans-serif;
   --color-primary: var(--md-sys-color-primary);
   --color-primary-dark: var(--md-sys-color-on-primary-container);
   --color-primary-soft: var(--md-sys-color-primary-container);
@@ -236,3 +254,8 @@ html.k-ios .m3-sheet > div { background: var(--ios-grouped); border-radius: var(
 html.k-ios .m3-sheet > div::before { content: ""; display: block; width: 36px; height: 5px; margin: 0 auto 12px; border-radius: 3px; background: var(--ios-fill); }
 html.k-ios .m3-sheet > div h2 { font: 600 17px/22px var(--ios-font); }
 html.k-ios .m3-sheet > div a { background: var(--ios-grouped2); border-radius: 16px; font-family: "BT Emoji", var(--ios-font); font-size: 17px; }
+
+/* Right-to-left languages (Urdu, Kashmiri, Sindhi, Arabic): arrows and chevrons point the way the page reads. */
+[dir="rtl"] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right, .lucide-move-right) {
+  transform: scaleX(-1);
+}

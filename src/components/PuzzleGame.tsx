@@ -280,7 +280,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
                   type="button"
                   disabled={!open}
                   onClick={() => setLevel(lv)}
-                  className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
+                  className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-start transition ${
                     level === lv ? "border-primary bg-primary-soft" : "border-line bg-white hover:border-primary/40"
                   } disabled:opacity-50`}
                 >
@@ -327,7 +327,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
             <Clock className="size-4 text-accent" /> {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
           </span>
         )}
-        <div className="ml-auto flex gap-2">
+        <div className="ms-auto flex gap-2">
           <Button tone="secondary" onClick={giveHint} disabled={phase !== "play" || hintsLeft <= 0}>
             <Lightbulb className="size-5" /> Hint ({hintsLeft})
           </Button>
@@ -376,7 +376,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
                       onPointerUp={onCardUp}
                       onPointerCancel={() => { dragStart.current = null; setDrag(null); }}
                       style={{ touchAction: "none" }}
-                      className={`min-h-12 w-full cursor-grab select-none rounded-2xl border-2 py-1.5 pl-2 pr-8 font-display text-[15px] font-bold leading-tight lg:min-h-14 lg:pl-3 lg:pr-9 lg:py-2 lg:text-[17px] transition active:cursor-grabbing ${
+                      className={`min-h-12 w-full cursor-grab select-none rounded-2xl border-2 py-1.5 ps-2 pe-8 font-display text-[15px] font-bold leading-tight lg:min-h-14 lg:ps-3 lg:pe-9 lg:py-2 lg:text-[17px] transition active:cursor-grabbing ${
                         active === id ? "border-primary bg-primary text-white shadow-[0_4px_0_#2450bd]" : "border-line bg-white shadow-[0_3px_0_#d5dcea] hover:border-primary/50"
                       } ${shakeId === id ? "animate-shake border-danger" : ""} ${drag?.id === id ? "opacity-30" : ""}`}
                       aria-pressed={active === id}
@@ -390,7 +390,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
                       data-no-announce
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => speakLocal(names.get(id) ?? "", taNames.get(id), { force: true })}
-                      className={`absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full transition ${
+                      className={`absolute end-1.5 top-1.5 grid size-7 place-items-center rounded-full transition ${
                         active === id ? "bg-white/25 text-white" : "bg-primary-soft text-primary hover:bg-primary hover:text-white"
                       }`}
                     >
@@ -409,7 +409,7 @@ export default function PuzzleGame({ mapKey }: { mapKey: string }) {
               <Mascot mood="cheer" size={110} className="mx-auto" />
               <h2 className="text-3xl font-extrabold">Puzzle complete!</h2>
               <div className="flex justify-center"><Stars count={result.stars} size="size-10" /></div>
-              <div className="grid grid-cols-2 gap-2 text-left">
+              <div className="grid grid-cols-2 gap-2 text-start">
                 <Stat label="Score" value={result.score.toLocaleString()} icon={<Trophy className="size-4 text-[#e5a100]" />} />
                 <Stat label="Time" value={`${Math.floor(result.timeSec / 60)}m ${result.timeSec % 60}s`} icon={<Clock className="size-4 text-accent" />} />
                 <Stat label="First try" value={`${result.firstTry}/${result.total}`} icon={<Star className="size-4 text-success" />} />

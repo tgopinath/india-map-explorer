@@ -133,9 +133,9 @@ export default function Home() {
               {day ? stateNameIn(placeOfDay(day).id, p.voiceLang) : "…"}
             </span>
           </span>
-          <ArrowRight className="ml-auto size-5 shrink-0 text-primary" />
+          <ArrowRight className="ms-auto size-5 shrink-0 text-primary" />
         </Link>
-        <Link href="/books" className="flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] bg-white p-3 pr-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+        <Link href="/books" className="flex items-center gap-4 overflow-hidden rounded-[var(--radius-card)] bg-white p-3 pe-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1">
           <BookArt scene={BOOKS[1].cover} className="h-20 w-32 shrink-0 rounded-2xl" label="" />
           <span className="min-w-0">
             <span className="block text-sm font-bold text-ink-soft" lang={p.voiceLang}>{t(p.voiceLang, "books")}</span>
@@ -143,7 +143,7 @@ export default function Home() {
               {p.booksRead.length}/{BOOKS.length} 📚
             </span>
           </span>
-          <ArrowRight className="ml-auto size-5 shrink-0 text-primary" />
+          <ArrowRight className="ms-auto size-5 shrink-0 text-primary" />
         </Link>
       </section>
 
@@ -155,7 +155,7 @@ export default function Home() {
             <Link key={s.href} href={s.href} className="group overflow-hidden rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
               <div className="relative">
                 <Photo id={s.photo} alt="" credit={false} ratio="aspect-[16/10]" className="[&>div]:rounded-none" />
-                <span className="absolute left-3 top-3 grid size-11 place-items-center rounded-2xl bg-white shadow" style={{ color: s.tint }}>
+                <span className="absolute start-3 top-3 grid size-11 place-items-center rounded-2xl bg-white shadow" style={{ color: s.tint }}>
                   <s.icon className="size-6" />
                 </span>
               </div>

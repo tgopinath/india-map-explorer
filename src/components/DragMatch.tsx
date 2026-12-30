@@ -215,7 +215,7 @@ export default function DragMatch({ make, renderItem, renderTarget, instructions
                 data-target={t.id}
                 aria-label={`Put it on ${t.label}`}
                 onClick={() => active && tryPlace(active, t.id)}
-                className={`w-full rounded-2xl border-2 border-dashed p-3 text-left transition ${
+                className={`w-full rounded-2xl border-2 border-dashed p-3 text-start transition ${
                   wrongTarget === t.id ? "animate-shake border-danger bg-danger-soft" : active ? "border-primary bg-primary-soft/40" : "border-line bg-white"
                 } ${layout === "buckets" ? "min-h-32" : ""}`}
                 style={t.colour && wrongTarget !== t.id ? { background: `${t.colour}66`, borderColor: t.colour } : undefined}

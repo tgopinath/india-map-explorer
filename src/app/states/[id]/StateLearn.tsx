@@ -8,11 +8,17 @@ import { Card, DataStatusBadge, LinkButton, Loading, PageHeader, ShowMore, Tamil
 import { districtsLabel, getState, REGION_COLOURS, stateName } from "@/lib/content";
 import { useDistrictMap } from "@/lib/geo";
 import { actions } from "@/lib/progress";
+import { factsIn, htmlAttrs, t } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
 
 export default function StateLearn({ id }: { id: string }) {
   const s = getState(id)!;
   const { features } = useDistrictMap(id);
   useEffect(() => actions.viewState(id), [id]);
+  const lang = useLang();
+  const a = htmlAttrs(lang);
+  // Facts in the child's language with the English underneath (English only when English is chosen).
+  const local = lang === "en" ? null : factsIn(id, lang);
   const tint = REGION_COLOURS[s.region];
   const where = `${s.type === "ut" ? "Union Territory" : "State"} · ${s.region === "Islands" ? "Islands" : `${s.region} India`}`;
 
@@ -43,7 +49,7 @@ export default function StateLearn({ id }: { id: string }) {
           </div>
           <Card className="grid grid-cols-2 p-0">
             <Fact icon={Landmark} tint="text-primary" label="Capital" value={s.capital} />
-            <Fact icon={MapIcon} tint="text-success" label="Districts" value={districtsLabel(s.districtCount)} className="border-l border-line" />
+            <Fact icon={MapIcon} tint="text-success" label="Districts" value={districtsLabel(s.districtCount)} className="border-s border-line" />
             <Fact icon={Languages} tint="text-[#7b55e0]" label="Official languages" value={s.languages.join(", ")} className="col-span-2 border-t border-line" />
           </Card>
           <div className="grid grid-cols-2 gap-3">
@@ -87,16 +93,23 @@ export default function StateLearn({ id }: { id: string }) {
             />
           </Section>
 
-          <Section icon={Lightbulb} tint="text-[#e5a100]" title="Did you know?">
+          <Section icon={Lightbulb} tint="text-[#e5a100]" title={t(lang, "didYouKnow")}>
             <ShowMore
               items={s.facts}
               initial={1}
               noun="facts"
               className="space-y-2"
               render={(f, i) => (
-                <p key={i} className="rounded-2xl bg-secondary-soft px-4 py-3 text-lg leading-snug">
-                  {f}
-                </p>
+                <div key={i} className="rounded-2xl bg-secondary-soft px-4 py-3 [overflow-wrap:break-word]">
+                  {local ? (
+                    <>
+                      <p lang={a.lang} className="text-lg leading-snug">{local[i]}</p>
+                      <p lang="en" dir="ltr" className="mt-1 text-sm leading-snug text-ink-soft">{f}</p>
+                    </>
+                  ) : (
+                    <p className="text-lg leading-snug">{f}</p>
+                  )}
+                </div>
               )}
             />
           </Section>
@@ -112,9 +125,9 @@ function Fact({ icon: Icon, tint, label, value, className = "" }: { icon: typeof
       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-bg">
         <Icon className={`size-5 ${tint}`} />
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-bold text-ink-soft">{label}</p>
-        <p className="font-display text-lg font-bold leading-snug">{value}</p>
+        <p className="font-display text-lg font-bold leading-snug [overflow-wrap:break-word]">{value}</p>
       </div>
     </div>
   );

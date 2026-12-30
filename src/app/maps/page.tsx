@@ -117,7 +117,7 @@ export default function ThemeMapsPage() {
               {list.map((x) => (
                 <li key={x.id}>
                   <button type="button" onClick={() => pick(x.id, x.say)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left ${picked === x.id ? "bg-primary-soft" : "hover:bg-primary-soft"}`}>
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-start ${picked === x.id ? "bg-primary-soft" : "hover:bg-primary-soft"}`}>
                     <span className="size-3 shrink-0 rounded-full" style={{ background: x.dot }} />
                     <span className="flex-1 font-display text-lg font-semibold">{x.name}</span>
                     <span className="text-sm text-ink-soft">{x.sub}</span>

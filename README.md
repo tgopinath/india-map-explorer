@@ -8,6 +8,7 @@ An interactive geography game for kids. Spin a 3D globe and visit every country,
 npm install
 npm run dev        # http://localhost:3000
 npm run validate   # data + game-logic checks
+npm test           # language pack tests (scripts/i18n.test.ts)
 npm run build      # production build
 ```
 
@@ -79,15 +80,27 @@ Every tap is read aloud slowly (button, card or map region), names and facts are
 
 ## Languages
 
-The language picker (sidebar, the More sheet, or the pill in the phone header) offers **English, தமிழ் (Tamil), हिन्दी (Hindi), తెలుగు (Telugu), ಕನ್ನಡ (Kannada) and മലയാളം (Malayalam)**. Choosing one switches:
+The app speaks **32 languages**: English; all 22 scheduled languages of India: Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei, Bengali script), Marathi, Nepali, Odia, Punjabi (Gurmukhi), Sanskrit, Santali (Ol Chiki), Sindhi (Perso-Arabic), Tamil, Telugu and Urdu; and Spanish, French, Arabic, Portuguese (Brazil), Indonesian, Japanese, German, Russian and Chinese (Simplified).
 
-- the app's menus, tabs, language and read-aloud switches, streak and points, quiz buttons and the story and Place of the Day pages;
-- every state and UT name and capital (shown under the English name, and read aloud);
-- the India quiz questions (identify the state, capitals, find the capital, neighbours, districts) and their answer choices.
+> **Needs native review.** Only the Tamil, Hindi, Telugu, Kannada and Malayalam menus, place names and quiz prompts were checked (by eye). Every other string, and the facts, region names and widget text in all languages, is a **machine translation written by an AI model (Claude) in December 2026**. Each pack says so in its `review` field, `LANG_INFO[lang].reviewed` is `false` for those languages, the picker marks them "beta" and shows a note while one is in use. Please have a native speaker check a pack before promoting it; thinnest so far: Bodo, Kashmiri, Santali, Manipuri, Dogri and Konkani.
 
-Page bodies (facts, descriptions, world content) stay in English. District names are translated for Tamil Nadu (Tamil) only. Story books are in English and Tamil.
+The language picker (the pill in the phone header, the Language button in the sidebar, or the language button in the Android and iOS app bars) has a search box (English or native name, code, other spellings such as "Bangla" or "Ol Chiki") and two groups, **Indian languages** and **World languages**. Choosing one switches:
 
-Translations live in `src/lib/i18n.ts` (Tamil state names come from `src/data/states.json`). TypeScript refuses a language with a missing menu string, and `npm run validate` checks that every string, state name, capital and quiz prompt is in the right script (Tamil, Devanagari, Telugu, Kannada or Malayalam letters only, no stray letters from another script) and keeps its `{placeholders}`.
+- the app's menus, tabs, read-aloud switch, streak and points, quiz buttons, the language picker and the story and Place of the Day pages;
+- every state and UT name and capital (native endonyms where there is one, e.g. পশ্চিমবঙ্গ, ଓଡ଼ିଶା), shown with the English name and read aloud;
+- the India quiz questions (identify the state, capitals, find the capital, neighbours, districts) and their answer choices;
+- the "Did you know?" facts about each state and UT (state pages and Place of the Day, with the English underneath), and the "State · Region" line;
+- the Android home-screen widget (name, capital, region, the day's fact, its name and description in the widget picker).
+
+Other page bodies (world content, landmarks, district facts) stay in English. District names are translated for Tamil Nadu (Tamil) only. Story books are in English and Tamil.
+
+**Where things live.** English is in `src/lib/i18n.ts`; every other language is a JSON pack in `src/data/i18n/<code>.json` (menus, hello line, quiz prompts, place names, facts, region terms, widget text). Packs load only when a child picks the language (`src/lib/i18n-load.ts`, one small script chunk each), so the base app carries English only; the service worker keeps a pack once fetched, and **Save for offline** also stores the current language's pack and font. Scripts and tests load every pack with `src/lib/i18n-all.ts`.
+
+**Right to left.** Urdu, Kashmiri, Sindhi and Arabic set `<html dir="rtl">` (an inline script in `layout.tsx` does it before the first paint, `AppShell` keeps it in step). Layout uses logical Tailwind classes (`ps-`, `me-`, `start-`, `border-s`, `text-start`), so the sidebar, cards and badges mirror; arrows flip; maps stay as they are.
+
+**Fonts.** `globals.css` declares a "Map Script" family of Noto fonts (Bengali, Devanagari, Gujarati, Gurmukhi, Oriya, Tamil, Telugu, Kannada, Malayalam, Naskh Arabic, Ol Chiki) from `public/fonts/` (SIL OFL, `OFL.txt`; files from the @fontsource packages), each limited by `unicode-range` to its own script. A browser downloads a font only when text in that script is on screen, so English pages load none, and uses the device's own copy first. Japanese, Chinese and Cyrillic use the device's fonts.
+
+**Checks.** `npm run validate` checks that every menu string, state name, capital and quiz prompt exists in every language, in the right script (no letters from another script) with its `{placeholders}`. `npm test` (`scripts/i18n.test.ts`) checks every pack has every key, nothing is empty, nothing is left in English (non-Latin packs: no Latin letters at all; Latin packs: only proper nouns and the words listed in a pack's `sameAsEnglish`, e.g. German "Quiz"), numbers in facts survive, RTL languages get `dir="rtl"` (including the boot script), the picker search and groups, and that no app file imports all packs. To add a language: add it to `LANG_INFO` in `i18n.ts`, write `src/data/i18n/<code>.json`, add its loader line in `i18n-load.ts` and `i18n-all.ts`, add a font face if its script needs one, and run both.
 
 **Voices.** Speech uses the device's own voices (`src/lib/speech.ts`): `xx-IN` first, then any voice for that language, then a voice whose name mentions it. If the device has none, it says so once and keeps speaking English. On a Mac, Indian-language voices are under System Settings → Accessibility → Spoken Content (the test Mac had Tamil, Hindi, Telugu and Kannada but no Malayalam voice). Android and Windows can add voices in their text-to-speech settings.
 
@@ -101,7 +114,7 @@ Stories are in `src/data/books.ts`: per page an English line, a Tamil line and a
 
 **Android widget.** The Android app has a **Place of the Day** home-screen widget: the same state or Union Territory as `/today`, with a map of India with the place coloured in, its name and capital in the child's app language (English name underneath), its region and the day's fact. 2×2 and 4×2, light and dark, offline, and it changes just after midnight. Tapping it opens `/today?day=YYYY-MM-DD`, which shows that day's place. The widget's code lives with the Android shell in the private repo `tgopinath/android-wrappers` (`map-explorer/`), where releases are built.
 
-The widget doesn't run this app's code, so `scripts/widget-data.ts` exports what it needs from the same sources: the Place of the Day order and step from `src/lib/today.ts`, names and capitals in all six languages, the facts, and each place's map shape in the same frame as the app's small locator map. It also writes a table of this app's picks for every date from June 2025 to December 2028, which the Android unit tests compare against. After changing states, names, facts or the daily pick, regenerate both files into the Android shell and commit them there:
+The widget doesn't run this app's code, so `scripts/widget-data.ts` exports what it needs from the same sources: the Place of the Day order and step from `src/lib/today.ts`, names, capitals, facts and labels in all 32 languages, the facts, and each place's map shape in the same frame as the app's small locator map. It also writes a table of this app's picks for every date from June 2025 to December 2028, which the Android unit tests compare against. After changing states, names, facts or the daily pick, regenerate both files into the Android shell and commit them there:
 
 ```bash
 npm run build:widget -- --out ../android-wrappers/map-explorer/android/app

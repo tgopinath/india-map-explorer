@@ -150,7 +150,7 @@ export default function CulturesPage() {
                   speakNative(g.native, g.word, g.voice);
                   actions.hearGreeting(g.id);
                 }}
-                className={`flex items-center gap-4 rounded-[var(--radius-card)] border-2 bg-white p-5 text-left shadow-[var(--shadow-card)] transition hover:-translate-y-1 ${heard ? "border-success" : "border-transparent"}`}
+                className={`flex items-center gap-4 rounded-[var(--radius-card)] border-2 bg-white p-5 text-start shadow-[var(--shadow-card)] transition hover:-translate-y-1 ${heard ? "border-success" : "border-transparent"}`}
               >
                 <Flag id={g.country} size={56} />
                 <div className="min-w-0 flex-1">
@@ -204,7 +204,7 @@ function FlipCard({
       aria-pressed={open}
       aria-label={`${title}${country ? `, from ${countryName(country)}` : ""}. ${open ? "Showing facts" : "Tap to discover"}`}
       onClick={onFlip}
-      className="group relative h-[22rem] w-full text-left [perspective:1200px]"
+      className="group relative h-[22rem] w-full text-start [perspective:1200px]"
     >
       <div className={`relative size-full transition-transform duration-500 [transform-style:preserve-3d] ${open ? "[transform:rotateY(180deg)]" : ""}`}>
         <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-white p-3 shadow-[var(--shadow-card)] [backface-visibility:hidden]">

@@ -7,7 +7,7 @@ import { Button, Card, LinkButton, Loading, PageHeader } from "@/components/ui";
 import { booksForState } from "@/data/books";
 import { REGION_COLOURS } from "@/lib/content";
 import { useIndiaMap } from "@/lib/geo";
-import { placeNames, stateCapitalLine } from "@/lib/i18n";
+import { factsIn, htmlAttrs, placeNames, regionLine, stateCapitalLine } from "@/lib/i18n";
 import { actions, useToday } from "@/lib/progress";
 import { speakLocal } from "@/lib/speech";
 import { factIndexOfDay, placeOfDay, validDay } from "@/lib/today";
@@ -27,11 +27,16 @@ export default function TodayPage() {
   const { features } = useIndiaMap();
   const s = day ? placeOfDay(day) : null;
   const local = s ? placeNames(s.id, lang) : null;
-  const fact = s ? s.facts[factIndexOfDay(day, s.facts.length)] : "";
+  const factIdx = s ? factIndexOfDay(day, s.facts.length) : 0;
+  const fact = s ? s.facts[factIdx] : "";
+  // The fact in the child's language (English when the pack has none); English underneath.
+  const localFact = s && lang !== "en" ? factsIn(s.id, lang)[factIdx] : null;
+  const a = htmlAttrs(lang);
 
   const say = () => {
     if (!s) return;
-    speakLocal(`Today's place is ${s.name}. Its capital is ${s.capital.replace(/\s*\(([^)]*)\)/g, " in $1")}. ${fact}`, stateCapitalLine(s.id), { force: true });
+    const line = stateCapitalLine(s.id);
+    speakLocal(`Today's place is ${s.name}. Its capital is ${s.capital.replace(/\s*\(([^)]*)\)/g, " in $1")}. ${fact}`, localFact && line[lang] ? { [lang]: `${line[lang]} ${localFact}` } : line, { force: true });
   };
   useEffect(() => {
     if (!s) return;
@@ -53,12 +58,14 @@ export default function TodayPage() {
         </Card>
         <div className="space-y-4">
           <Card className="space-y-2">
-            <p className="text-sm font-bold uppercase tracking-wide text-ink-soft">{day}</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-ink-soft">
+              <span dir="ltr">{day}</span> · <span lang={a.lang}>{regionLine(s.id, lang)}</span>
+            </p>
             <div className="flex items-start gap-3">
-              <div className="flex-1">
-                <h2 className="text-4xl font-extrabold leading-tight">{s.name}</h2>
+              <div className="min-w-0 flex-1">
+                <h2 lang="en" className="text-4xl font-extrabold leading-tight [overflow-wrap:break-word]">{s.name}</h2>
                 {lang !== "en" && (
-                  <p lang={lang} className="font-display text-2xl font-bold text-primary">
+                  <p lang={a.lang} className="font-display text-2xl font-bold text-primary [overflow-wrap:break-word]">
                     {local.name}
                   </p>
                 )}
@@ -67,15 +74,19 @@ export default function TodayPage() {
                 <Volume2 className="size-6" />
               </Button>
             </div>
-            <p className="flex items-center gap-2 text-lg">
+            <p className="flex flex-wrap items-center gap-x-2 text-lg">
               <Landmark className="size-5 text-primary" />
-              <span lang={lang} className="font-bold">{T("capital")}:</span> {s.capital}
-              {lang !== "en" && <span lang={lang} className="text-ink-soft">({local.capital})</span>}
+              <span lang={a.lang} className="font-bold">{T("capital")}:</span> {lang === "en" ? s.capital : <span lang={a.lang}>{local.capital}</span>}
+              {lang !== "en" && <span lang="en" dir="ltr" className="text-ink-soft">({s.capital})</span>}
             </p>
           </Card>
           <Card className="flex gap-3 bg-secondary-soft">
             <Lightbulb className="mt-1 size-6 shrink-0 text-[#e5a100]" />
-            <p className="text-xl leading-snug">{fact}</p>
+            <div className="min-w-0 space-y-1">
+              <p lang={a.lang} className="font-display text-sm font-bold uppercase tracking-wide text-[#8a5b00]">{T("didYouKnow")}</p>
+              <p lang={localFact ? a.lang : "en"} className="text-xl leading-snug [overflow-wrap:break-word]">{localFact ?? fact}</p>
+              {localFact && <p lang="en" dir="ltr" className="text-base leading-snug text-ink-soft">{fact}</p>}
+            </div>
           </Card>
           <div className="flex flex-col gap-2 sm:flex-row">
             <LinkButton href={`/states/${s.id}`}>

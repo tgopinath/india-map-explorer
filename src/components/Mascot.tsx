@@ -90,7 +90,7 @@ export function MascotSays({
       <Mascot mood={mood} size={size} className="shrink-0 animate-float" />
       <div
         key={String(children)}
-        className="relative mb-3 animate-pop rounded-3xl rounded-bl-md bg-white px-4 py-3 font-display text-lg font-semibold leading-snug text-ink shadow-[var(--shadow-card)]"
+        className="relative mb-3 animate-pop rounded-3xl rounded-es-md bg-white px-4 py-3 font-display text-lg font-semibold leading-snug text-ink shadow-[var(--shadow-card)]"
         role="status"
         aria-live="polite"
       >

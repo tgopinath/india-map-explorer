@@ -46,7 +46,7 @@ export default function DistrictsHome() {
       <div className="relative mb-6">
       <Link
         href={`/districts/${pilot.id}`}
-        className="flex flex-col gap-4 banner-gloss overflow-hidden rounded-[2rem] bg-secondary p-6 pr-20 shadow-[var(--shadow-card)] transition hover:-translate-y-1 sm:flex-row sm:items-center"
+        className="flex flex-col gap-4 banner-gloss overflow-hidden rounded-[2rem] bg-secondary p-6 pe-20 shadow-[var(--shadow-card)] transition hover:-translate-y-1 sm:flex-row sm:items-center"
       >
         <div className="flex items-center gap-2">
           <div className="rounded-3xl bg-white p-2 shadow-sm">
@@ -66,7 +66,7 @@ export default function DistrictsHome() {
           Start <ArrowRight className="size-5" />
         </span>
       </Link>
-      <Speaker s={pilot} className="absolute right-4 top-4" />
+      <Speaker s={pilot} className="absolute end-4 top-4" />
       </div>
 
       <h2 className="mb-3 text-2xl font-bold">All states & Union Territories</h2>
@@ -80,12 +80,12 @@ export default function DistrictsHome() {
             <Link
               href={`/districts/${s.id}`}
               aria-label={`${s.name}, ${districtsLabel(s.districtCount)}`}
-              className="flex h-full items-center gap-4 rounded-3xl bg-white p-3 pr-16 shadow-[var(--shadow-card)]"
+              className="flex h-full items-center gap-4 rounded-3xl bg-white p-3 pe-16 shadow-[var(--shadow-card)]"
             >
               <div className="relative grid shrink-0 place-items-center rounded-2xl p-1.5" style={{ background: `${REGION_COLOURS[s.region]}e0` }}>
                 <DistrictPreview stateId={s.id} fills={DISTRICT_FILLS} size={84} />
                 {features && (
-                  <span className="absolute -bottom-2 -right-2 rounded-xl border-2 border-white bg-[#eef2f9] p-1 shadow-md">
+                  <span className="absolute -bottom-2 -end-2 rounded-xl border-2 border-white bg-[#eef2f9] p-1 shadow-md">
                     <StateLocator id={s.id} features={features} colour="#e5484d" size={38} bold />
                   </span>
                 )}
@@ -100,7 +100,7 @@ export default function DistrictsHome() {
                 </div>
               </div>
             </Link>
-            <Speaker s={s} className="absolute right-3 top-3" />
+            <Speaker s={s} className="absolute end-3 top-3" />
           </div>
         )}
       />

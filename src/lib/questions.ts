@@ -6,10 +6,10 @@ import { CONTINENTS, COUNTRIES, getCountry, isCountry } from "./world";
 import { FOODS, gamePool, LANDMARKS, mediaFor } from "./explorer";
 import { promptAll, type Lang } from "./i18n";
 
-/** `say`: the prompt in every app language (India questions only; others are English). */
+/** `say`: the prompt in every loaded app language (India questions only; others are English). */
 export type Question =
-  | { kind: "mcq"; id: string; prompt: string; say?: Record<Lang, string>; map: "india" | "district" | "world" | "globe" | "none"; highlight: string | null; options: string[]; answer: string; key: string; explain: string; image?: string; optionFlags?: string[] }
-  | { kind: "tap"; id: string; prompt: string; say?: Record<Lang, string>; map: "india" | "district" | "world" | "globe"; answer: string; key: string; explain: string };
+  | { kind: "mcq"; id: string; prompt: string; say?: Partial<Record<Lang, string>>; map: "india" | "district" | "world" | "globe" | "none"; highlight: string | null; options: string[]; answer: string; key: string; explain: string; image?: string; optionFlags?: string[] }
+  | { kind: "tap"; id: string; prompt: string; say?: Partial<Record<Lang, string>>; map: "india" | "district" | "world" | "globe"; answer: string; key: string; explain: string };
 
 /** Pick distractors close to the answer first (neighbours, same region) so questions make kids think. */
 function nearFirst<T>(pool: T[], near: T[], n: number) {

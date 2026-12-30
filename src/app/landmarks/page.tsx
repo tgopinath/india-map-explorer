@@ -30,13 +30,13 @@ export default function LandmarksPage() {
     <div>
       <PageHeader back="/" title="Landmarks 360" subtitle={`${p.landmarksSeen.length} of ${LANDMARKS.length} visited. Tap a place to explore it — some have a 360° view!`}>
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+          <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search landmarks…"
             aria-label="Search landmarks"
-            className="w-full rounded-2xl border-2 border-line bg-white py-3 pl-11 pr-4 text-lg outline-none focus:border-primary"
+            className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
           />
         </div>
       </PageHeader>
@@ -105,7 +105,7 @@ export default function LandmarksPage() {
                     </div>
                   </div>
                 </Link>
-                {open && <SpeakButton label={`Hear ${l.name}`} onSpeak={() => speak(`${l.name}, in ${countryName(l.country)}. ${l.why}`, { force: true })} className="absolute right-5 top-5" />}
+                {open && <SpeakButton label={`Hear ${l.name}`} onSpeak={() => speak(`${l.name}, in ${countryName(l.country)}. ${l.why}`, { force: true })} className="absolute end-5 top-5" />}
               </div>
             );
           })}

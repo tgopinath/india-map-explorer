@@ -134,9 +134,9 @@ export default function BookReader({ id }: { id: string }) {
         {features && <StateLocator id={state.id} features={features} colour={REGION_COLOURS[state.region]} size={56} bold />}
         <Link href={`/states/${state.id}`} className="font-display text-lg font-bold text-primary underline-offset-4 hover:underline" lang={lang}>
           {stateNameIn(state.id, lang)}
-          {lang !== "en" && <span className="ml-2 text-base text-ink-soft">{state.name}</span>}
+          {lang !== "en" && <span className="ms-2 text-base text-ink-soft">{state.name}</span>}
         </Link>
-        <div role="group" aria-label={T("storyLang")} className="ml-auto flex rounded-full bg-white p-1 shadow-[var(--shadow-card)]">
+        <div role="group" aria-label={T("storyLang")} className="ms-auto flex rounded-full bg-white p-1 shadow-[var(--shadow-card)]">
           {(["en", "ta"] as const).map((l) => (
             <button
               key={l}

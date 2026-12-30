@@ -3,6 +3,9 @@ import { STATES } from "@/lib/content";
 import { COUNTRIES, CONTINENTS } from "@/lib/world";
 import { LANDMARKS } from "@/lib/explorer";
 import { BOOKS } from "@/data/books";
+import { LANG_INFO, type Lang, type Script } from "@/lib/i18n";
+import { ensurePack } from "@/lib/i18n-load";
+import { getProgress } from "@/lib/progress";
 
 const GAMES = ["continent-challenge", "daily", "district-explorer", "find-capital", "find-country", "food-explorer", "guess-capital", "identify-country", "identify-state", "landmark-detective", "match-flags", "neighbours"];
 
@@ -26,6 +29,14 @@ export function offlinePaths(): string[] {
   ];
 }
 
+/** The font files (public/fonts, see globals.css) a language's script needs; none for scripts the device draws. */
+const FONT_FILES: Partial<Record<Script, string[]>> = {
+  bengali: ["noto-sans-bengali"], devanagari: ["noto-sans-devanagari"], gujarati: ["noto-sans-gujarati"], gurmukhi: ["noto-sans-gurmukhi"],
+  oriya: ["noto-sans-oriya"], tamil: ["noto-sans-tamil"], telugu: ["noto-sans-telugu"], kannada: ["noto-sans-kannada"],
+  malayalam: ["noto-sans-malayalam"], arabic: ["noto-naskh-arabic"], olchiki: ["noto-sans-ol-chiki-400", "noto-sans-ol-chiki-700"],
+};
+export const fontPaths = (lang: Lang) => (FONT_FILES[LANG_INFO[lang].script] ?? []).map((f) => `/fonts/${f}.woff2`);
+
 export const offlineSupported = () => typeof navigator !== "undefined" && "serviceWorker" in navigator;
 
 /** Saves every page; onProgress gets (done, total). Resolves when finished. */
@@ -33,7 +44,10 @@ export async function saveForOffline(onProgress: (done: number, total: number) =
   const reg = await navigator.serviceWorker.ready;
   const sw = reg.active;
   if (!sw) throw new Error("no service worker");
-  const paths = offlinePaths();
+  // The child's language: its pack (a script chunk the worker keeps once fetched) and its script's font.
+  const lang = getProgress().voiceLang;
+  await ensurePack(lang);
+  const paths = [...fontPaths(lang), ...offlinePaths()];
   await new Promise<void>((resolve) => {
     const ch = new MessageChannel();
     ch.port1.onmessage = (e) => {

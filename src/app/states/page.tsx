@@ -42,13 +42,13 @@ export default function StatesPage() {
     <div>
       <PageHeader back="/"  title="Learn States" subtitle={`${p.statesViewed.length} of ${STATES.length} explored. Tap a card to start learning!`}>
         <div className="relative w-full sm:w-80">
-          <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+          <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search…"
             aria-label="Search states"
-            className="w-full rounded-2xl border-2 border-line bg-white py-3 pl-11 pr-4 text-lg outline-none focus:border-primary"
+            className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
           />
         </div>
       </PageHeader>
@@ -115,12 +115,12 @@ export default function StatesPage() {
                 aria-label={`Hear ${s.name}`}
                 title={`Hear ${s.name}`}
                 data-no-announce
-                className="absolute right-3 top-3 grid size-12 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd] transition active:translate-y-px"
+                className="absolute end-3 top-3 grid size-12 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd] transition active:translate-y-px"
               >
                 <Volume2 className="size-6" />
               </button>
               {seen && (
-                <span className="absolute left-3 top-3 grid size-8 place-items-center rounded-full bg-success text-white" title="Explored" aria-label="Explored">
+                <span className="absolute start-3 top-3 grid size-8 place-items-center rounded-full bg-success text-white" title="Explored" aria-label="Explored">
                   <Check className="size-4" />
                 </span>
               )}

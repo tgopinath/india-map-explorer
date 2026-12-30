@@ -59,7 +59,7 @@ export default function GameShell({
       </PageHeader>
       {help && (
         <Card className="mb-4 animate-pop">
-          <ol className="list-decimal space-y-1 pl-5 text-lg">
+          <ol className="list-decimal space-y-1 ps-5 text-lg">
             {howTo.map((h) => (
               <li key={h}>{h}</li>
             ))}

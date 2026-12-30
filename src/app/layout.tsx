@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_2, Nunito } from "next/font/google";
 import Script from "next/script";
 import AppShell from "@/components/AppShell";
+import { langBootScript } from "@/lib/i18n";
 import "./globals.css";
 
 const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
@@ -26,6 +27,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The iOS kit (public/ios) does the same inside the iOS app; data-theme="light" keeps it light as well.
     <html lang="en" className={`${baloo.variable} ${nunito.variable} antialiased`} data-m3-primary="#356ae6" data-theme="light" suppressHydrationWarning>
       <head>
+        {/* <html lang dir> for the saved app language before first paint (right-to-left for Urdu, Kashmiri, Sindhi, Arabic) */}
+        <script dangerouslySetInnerHTML={{ __html: langBootScript() }} />
         <link rel="stylesheet" href="/bt-emoji/bt-emoji.css" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- the kit is a static file shared with non-Next apps */}
         <link rel="stylesheet" href="/m3/kolam-m3.css" />

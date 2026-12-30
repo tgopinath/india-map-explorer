@@ -12,7 +12,8 @@
     "seed:sql": "tsx scripts/seed-sql.ts",
     "build:world": "node --max-old-space-size=8192 scripts/build-world.mjs",
     "build:explorer": "node scripts/build-explorer.mjs",
-    "build:widget": "tsx scripts/widget-data.ts"
+    "build:widget": "tsx scripts/widget-data.ts",
+    "test": "tsx --test scripts/*.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

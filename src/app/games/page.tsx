@@ -34,7 +34,7 @@ export default function GamesHub() {
               role="radio"
               aria-checked={p.difficulty === l.id}
               onClick={() => actions.setDifficulty(l.id)}
-              className={`rounded-2xl border-2 p-4 text-left transition ${p.difficulty === l.id ? "border-primary bg-primary-soft" : "border-line bg-white hover:border-primary/40"}`}
+              className={`rounded-2xl border-2 p-4 text-start transition ${p.difficulty === l.id ? "border-primary bg-primary-soft" : "border-line bg-white hover:border-primary/40"}`}
             >
               <p className="font-display text-xl font-extrabold">{l.label}</p>
               <p className="text-ink-soft">{l.text}</p>

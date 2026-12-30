@@ -56,19 +56,19 @@ export default function ExplorePage() {
       <PageHeader back="/"  title="Explore India" subtitle="Tap a state to learn about it. Pinch or use + to zoom in.">
         <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto xl:flex-nowrap xl:justify-end">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+            <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a state or capital…"
               aria-label="Search states"
-              className="w-full rounded-2xl border-2 border-line bg-white py-3 pl-11 pr-4 text-lg outline-none focus:border-primary"
+              className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
             />
             {matches.length > 0 && (
               <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-card)]">
                 {matches.map((m) => (
                   <li key={m.id}>
-                    <button type="button" onClick={() => select(m.id)} className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-primary-soft">
+                    <button type="button" onClick={() => select(m.id)} className="flex w-full items-center justify-between px-4 py-3 text-start hover:bg-primary-soft">
                       <span className="font-display text-lg font-semibold">{m.name}</span>
                       <span className="text-sm text-ink-soft">{m.capital}</span>
                     </button>
@@ -117,7 +117,7 @@ export default function ExplorePage() {
               maxHeight="78vh"
               overlay={
                 hover && hover !== selected ? (
-                  <div className="pointer-events-none absolute bottom-3 left-3 rounded-2xl bg-white/95 px-4 py-2 font-display text-lg font-bold shadow-[var(--shadow-card)]">
+                  <div className="pointer-events-none absolute bottom-3 start-3 rounded-2xl bg-white/95 px-4 py-2 font-display text-lg font-bold shadow-[var(--shadow-card)]">
                     {stateName(hover)}
                   </div>
                 ) : null

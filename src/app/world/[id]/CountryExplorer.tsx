@@ -100,7 +100,7 @@ export default function CountryExplorer({ id }: { id: string }) {
           </h2>
           <div className="grid gap-2 md:grid-cols-2">
             {d.facts.map((f) => (
-              <button key={f} type="button" data-no-announce onClick={() => speak(f, { force: true })} className="rounded-2xl bg-secondary-soft px-4 py-3 text-left text-lg leading-snug">
+              <button key={f} type="button" data-no-announce onClick={() => speak(f, { force: true })} className="rounded-2xl bg-secondary-soft px-4 py-3 text-start text-lg leading-snug">
                 {f}
               </button>
             ))}
@@ -147,7 +147,7 @@ export default function CountryExplorer({ id }: { id: string }) {
                   speakNative(g.native, g.word, g.voice);
                   actions.hearGreeting(g.id);
                 }}
-                className="flex flex-col items-start justify-center gap-1 rounded-[var(--radius-card)] bg-primary p-5 text-left text-white shadow-[var(--shadow-card)]"
+                className="flex flex-col items-start justify-center gap-1 rounded-[var(--radius-card)] bg-primary p-5 text-start text-white shadow-[var(--shadow-card)]"
               >
                 <span className="text-sm font-bold text-white/80">Say hello in {g.language}</span>
                 <span className="font-display text-3xl font-extrabold">{g.word}</span>

@@ -89,19 +89,19 @@ export default function WorldPage() {
       <PageHeader back="/" title="Explore the World" subtitle="Spin the globe and tap any country. Orange dots are famous places!">
         <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto xl:justify-end">
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+            <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a country or capital…"
               aria-label="Search countries"
-              className="w-full rounded-2xl border-2 border-line bg-white py-3 pl-11 pr-4 text-lg outline-none focus:border-primary"
+              className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
             />
             {matches.length > 0 && (
               <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-card)]">
                 {matches.map((m) => (
                   <li key={m.id}>
-                    <button type="button" onClick={() => select(m.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-primary-soft">
+                    <button type="button" onClick={() => select(m.id)} className="flex w-full items-center gap-3 px-4 py-3 text-start hover:bg-primary-soft">
                       <Flag id={m.id} size={28} />
                       <span className="flex-1 font-display text-lg font-semibold">{m.name}</span>
                       <span className="truncate text-sm text-ink-soft">{m.capitals[0]}</span>

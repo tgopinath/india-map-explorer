@@ -131,7 +131,7 @@ export default function DistrictExplorer({ id }: { id: string }) {
                     {d.name !== d.lgdName && <p className="text-sm text-ink-soft">Also written: {d.lgdName}</p>}
                   </div>
                   <button type="button" aria-label="Listen again"
-                  data-no-announce title="Listen again" onClick={() => tell(d.id, true)} className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]">
+                  data-no-announce title="Listen again" onClick={() => tell(d.id, true)} className="ms-auto grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]">
                     <Volume2 className="size-5" />
                   </button>
                   <button type="button" aria-label="Close" onClick={() => setSelected(null)} className="grid size-9 shrink-0 place-items-center rounded-full bg-bg">
@@ -175,13 +175,13 @@ export default function DistrictExplorer({ id }: { id: string }) {
 
           <Card className="p-3">
             <div className="relative mb-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Find a district…"
                 aria-label="Search districts"
-                className="w-full rounded-2xl border-2 border-line bg-white py-2.5 pl-10 pr-3 text-lg outline-none focus:border-primary"
+                className="w-full rounded-2xl border-2 border-line bg-white py-2.5 ps-10 pe-3 text-lg outline-none focus:border-primary"
               />
             </div>
             {list.length === 0 ? (
@@ -197,14 +197,14 @@ export default function DistrictExplorer({ id }: { id: string }) {
                 render={(x) => (
                 <li
                   key={x.id}
-                  className={`flex items-center gap-2 rounded-2xl border-2 p-1.5 pl-1 transition ${
+                  className={`flex items-center gap-2 rounded-2xl border-2 p-1.5 ps-1 transition ${
                     x.id === selected ? "border-primary bg-primary text-white" : "border-line bg-white hover:border-primary/40"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => select(x.id)}
-                    className="flex flex-1 items-center gap-2 rounded-xl px-3 py-1.5 text-left font-display text-[17px] font-bold"
+                    className="flex flex-1 items-center gap-2 rounded-xl px-3 py-1.5 text-start font-display text-[17px] font-bold"
                   >
                     {x.name}
                     {learned.has(x.id) && <Check className={`size-4 ${x.id === selected ? "text-white" : "text-success"}`} strokeWidth={3} />}

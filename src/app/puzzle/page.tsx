@@ -33,7 +33,7 @@ export default function PuzzleHub() {
 
       <div className="mb-6 grid gap-4 md:grid-cols-2">
         <div className="relative">
-          <Link href={`/puzzle/${PILOT_STATE}`} className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-accent p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <Link href={`/puzzle/${PILOT_STATE}`} className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-accent p-6 pe-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
             <div className="flex shrink-0 items-center">
               <div className="rounded-3xl bg-white p-1.5 shadow-sm">
                 <DistrictPreview stateId={pilot.id} fills={DISTRICT_FILLS} size={80} />
@@ -46,10 +46,10 @@ export default function PuzzleHub() {
               <div className="mt-2"><Stars count={best(p, PILOT_STATE)} /></div>
             </div>
           </Link>
-          <SpeakButton label="Hear Tamil Nadu puzzle" onSpeak={() => sayState(PILOT_STATE)} tone="white" className="absolute right-4 top-4" />
+          <SpeakButton label="Hear Tamil Nadu puzzle" onSpeak={() => sayState(PILOT_STATE)} tone="white" className="absolute end-4 top-4" />
         </div>
         <div className="relative">
-          <Link href="/puzzle/india" className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-primary p-6 pr-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
+          <Link href="/puzzle/india" className="flex h-full items-center gap-4 banner-gloss rounded-[2rem] bg-primary p-6 pe-20 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1">
             <div className="grid shrink-0 place-items-center rounded-3xl bg-white p-2 shadow-sm">
               {india.features ? <IndiaColoured features={india.features} fills={STATE_FILLS} size={80} /> : <div className="h-[90px] w-20" />}
             </div>
@@ -64,7 +64,7 @@ export default function PuzzleHub() {
             label="Hear Arrange the States"
             onSpeak={() => speak("Arrange the States. Put India's 28 states and 8 Union Territories in the right place.", { force: true })}
             tone="white"
-            className="absolute right-4 top-4"
+            className="absolute end-4 top-4"
           />
         </div>
       </div>
@@ -88,7 +88,7 @@ export default function PuzzleHub() {
                 <p className="mt-1 text-sm text-ink-soft">{c.blurb}</p>
               </div>
             </Link>
-            <SpeakButton label={`Hear ${c.id}`} onSpeak={() => speak(`${c.id} puzzle. ${c.blurb}.`, { force: true })} className="absolute right-3 top-3" />
+            <SpeakButton label={`Hear ${c.id}`} onSpeak={() => speak(`${c.id} puzzle. ${c.blurb}.`, { force: true })} className="absolute end-3 top-3" />
           </div>
         ))}
       </div>
@@ -101,11 +101,11 @@ export default function PuzzleHub() {
         className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         render={(s) => (
           <div key={s.id} className="relative transition hover:z-20 hover:-translate-y-0.5">
-            <Link href={`/puzzle/${s.id}`} className="flex h-full items-center gap-4 rounded-3xl bg-white p-3 pr-16 shadow-[var(--shadow-card)]">
+            <Link href={`/puzzle/${s.id}`} className="flex h-full items-center gap-4 rounded-3xl bg-white p-3 pe-16 shadow-[var(--shadow-card)]">
               <div className="relative grid shrink-0 place-items-center rounded-2xl p-1.5" style={{ background: `${REGION_COLOURS[s.region]}e0` }}>
                 <DistrictPreview stateId={s.id} fills={DISTRICT_FILLS} size={84} />
                 {india.features && (
-                  <span className="absolute -bottom-2 -right-2 rounded-xl border-2 border-white bg-[#eef2f9] p-1 shadow-md">
+                  <span className="absolute -bottom-2 -end-2 rounded-xl border-2 border-white bg-[#eef2f9] p-1 shadow-md">
                     <StateLocator id={s.id} features={india.features} colour="#e5484d" size={38} bold />
                   </span>
                 )}
@@ -120,7 +120,7 @@ export default function PuzzleHub() {
                 <div className="mt-1.5"><DataStatusBadge status={s.dataStatus} issues={s.issues} /></div>
               </div>
             </Link>
-            <SpeakButton label={`Hear ${s.name}`} onSpeak={() => sayState(s.id)} className="absolute right-3 top-3" />
+            <SpeakButton label={`Hear ${s.name}`} onSpeak={() => sayState(s.id)} className="absolute end-3 top-3" />
           </div>
         )}
       />

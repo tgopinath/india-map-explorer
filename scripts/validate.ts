@@ -13,7 +13,8 @@ import {
 } from "../src/lib/questions";
 import { PEAKS, RANGES, RIVERS, SITES } from "../src/lib/thematic";
 import { BOOKS } from "../src/data/books";
-import { LANGS, localOption, placeNames, placeTable, PROMPT_KEYS, promptIn, SCRIPT, UI, type Lang } from "../src/lib/i18n";
+import "../src/lib/i18n-all";
+import { EN_PACK, LANGS, localOption, packOf, placeNames, placeTable, PROMPT_KEYS, promptIn, SCRIPT, type LocalLang } from "../src/lib/i18n";
 import { factIndexOfDay, placeOfDay, validDay } from "../src/lib/today";
 import { buildGolden, buildWidgetData, serialise } from "./widget-data";
 
@@ -146,25 +147,26 @@ check(new Set(themeIds).size === themeIds.length, "theme maps: duplicate id");
 check(PEAKS.every((p, i) => i === 0 || PEAKS[i - 1].height >= p.height), "peaks: not highest first");
 check(SITES.every((s, i) => i === 0 || SITES[i - 1].year <= s.year), "history sites: not oldest first");
 
-// 8. Languages: every menu string, state name, capital and India quiz prompt exists in all six app
-// languages, in the right script (no letters from another script), with the same {placeholders}.
+// 8. Languages: every menu string, state name, capital and India quiz prompt exists in every app
+// language, in the right script (no letters from another script), with the same {placeholders}.
+// (scripts/i18n.test.ts checks the rest of each pack: facts, widget text, no English left over.)
 const LETTER = /\p{L}/gu;
-const INDIC = Object.entries(SCRIPT) as [Exclude<Lang, "en">, RegExp][];
-const inScript = (text: string, lang: Exclude<Lang, "en">, allowLatin = false) => {
+const LOCAL = LANGS.filter((l): l is LocalLang => l !== "en");
+const inScript = (text: string, lang: LocalLang, allowLatin = false) => {
   const letters = text.match(LETTER) ?? [];
   if (!letters.some((ch) => SCRIPT[lang].test(ch))) return false;
   return letters.every((ch) => SCRIPT[lang].test(ch) || (allowLatin && /[A-Za-z]/.test(ch)));
 };
 const holes = (t: string) => (t.match(/\{\w+\}/g) ?? []).sort().join(",");
 for (const lang of LANGS) {
-  for (const [key, en] of Object.entries(UI.en)) {
-    const v = UI[lang][key as keyof typeof UI.en];
+  for (const [key, en] of Object.entries(EN_PACK.ui)) {
+    const v = packOf(lang).ui[key as keyof typeof EN_PACK.ui];
     check(v && v.trim(), `ui ${lang}.${key}: missing`);
     check(holes(v) === holes(en), `ui ${lang}.${key}: placeholders ${holes(v)} ≠ ${holes(en)}`);
     if (lang !== "en") check(inScript(v.replace(/\{\w+\}/g, ""), lang), `ui ${lang}.${key}: not in ${lang} script: ${v}`);
   }
 }
-for (const [lang] of INDIC) {
+for (const lang of LOCAL) {
   const rows = placeTable(lang);
   check(rows.length === STATES.length, `${lang}: ${rows.length} state names, expected ${STATES.length}`);
   for (const r of rows) {
@@ -185,9 +187,11 @@ for (const [lang] of INDIC) {
     check(inScript(t, lang, key === "whereDistrict"), `prompt ${lang}.${key}: not in ${lang} script: ${t}`);
   }
 }
+// Tamil state names are also in states.json (district pages use them); the Tamil pack must agree.
+for (const s of STATES) if (s.ta) check(packOf("ta").places[s.id]?.name === s.ta.name, `ta ${s.id}: pack name differs from states.json`);
 const indiaQs: Question[] = [...identifyStateQs(36), ...capitalMcqQs(20), ...findCapitalQs(20), ...neighbourMcqQs(20), ...districtMcqQs("tamil-nadu"), ...districtTapQs("kerala")];
 for (const q of indiaQs) for (const lang of LANGS) check(q.say?.[lang] && !/[{}]/.test(q.say[lang]), `question ${q.id}: no ${lang} prompt`);
-for (const q of capitalMcqQs(30)) if (q.kind === "mcq") for (const [lang] of INDIC) check(q.options.every((o) => localOption(o, lang)), `${q.id}: a capital option has no ${lang} name`);
+for (const q of capitalMcqQs(30)) if (q.kind === "mcq") for (const lang of LOCAL) check(q.options.every((o) => localOption(o, lang)), `${q.id}: a capital option has no ${lang} name`);
 
 // 9. Picture books: at least 12, 6-10 pages each, English + Tamil on every page, short pages,
 // a real state, 1-3 things drawn per picture, and where the facts were checked.

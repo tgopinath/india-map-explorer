@@ -46,7 +46,7 @@ export function GoogleMapFrame({ query, zoom, title, height = "70vh" }: { query:
         type="button"
         onClick={() => setSatellite(!satellite)}
         aria-pressed={satellite}
-        className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-white px-4 py-2 font-display font-bold text-ink shadow-[var(--shadow-pop)]"
+        className="absolute bottom-3 start-3 flex items-center gap-2 rounded-full bg-white px-4 py-2 font-display font-bold text-ink shadow-[var(--shadow-pop)]"
       >
         <Satellite className="size-4 text-primary" /> {satellite ? "Show map" : "Show satellite"}
       </button>
@@ -55,7 +55,7 @@ export function GoogleMapFrame({ query, zoom, title, height = "70vh" }: { query:
         onClick={full.toggle}
         aria-label={full.on ? "Exit full screen" : "Full screen"}
         title={full.on ? "Exit full screen" : "Full screen"}
-        className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-white text-ink shadow-[var(--shadow-pop)]"
+        className="absolute bottom-3 end-3 grid size-11 place-items-center rounded-full bg-white text-ink shadow-[var(--shadow-pop)]"
       >
         {full.on ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
       </button>

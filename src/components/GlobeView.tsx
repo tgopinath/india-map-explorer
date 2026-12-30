@@ -396,7 +396,7 @@ export default function GlobeView({
       )}
       {showControls && (
         <>
-          <div className="absolute right-3 top-3 flex flex-col gap-2">
+          <div className="absolute end-3 top-3 flex flex-col gap-2">
             <GlobeButton label="Zoom in" onClick={() => zoomBy(1.5)}>
               <Plus className="size-5" />
             </GlobeButton>
@@ -413,7 +413,7 @@ export default function GlobeView({
               <RotateCcw className="size-5" />
             </GlobeButton>
           </div>
-          <div className="absolute left-3 top-3 flex flex-col gap-2">
+          <div className="absolute start-3 top-3 flex flex-col gap-2">
             <GlobeButton label={full.on ? "Exit full screen" : "Full screen"} onClick={full.toggle}>
               {full.on ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
             </GlobeButton>
