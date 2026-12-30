@@ -14,7 +14,8 @@ import {
 import { PEAKS, RANGES, RIVERS, SITES } from "../src/lib/thematic";
 import { BOOKS } from "../src/data/books";
 import { LANGS, localOption, placeNames, placeTable, PROMPT_KEYS, promptIn, SCRIPT, UI, type Lang } from "../src/lib/i18n";
-import { placeOfDay } from "../src/lib/today";
+import { factIndexOfDay, placeOfDay, validDay } from "../src/lib/today";
+import { buildGolden, buildWidgetData, serialise } from "./widget-data";
 
 let failures = 0;
 const check = (ok: unknown, msg: string) => {
@@ -214,6 +215,32 @@ check(placeOfDay("2026-12-21").id === placeOfDay("2026-12-21").id, "place of the
   const seen = new Set<string>();
   for (let d = 0; d < STATES.length; d++) seen.add(placeOfDay(new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10)).id);
   check(seen.size === STATES.length, `place of the day: ${seen.size} places in ${STATES.length} days`);
+}
+check(validDay("2026-02-28") === "2026-02-28" && validDay("2026-02-30") === "" && validDay("26-1-1") === "" && validDay(null) === "", "validDay");
+for (const s of STATES) check(factIndexOfDay("2026-12-29", s.facts.length) < s.facts.length, `${s.id}: fact of the day out of range`);
+
+// 11. The Android widget's export (npm run build:widget; the widget lives in android-wrappers/map-explorer).
+{
+  const data = buildWidgetData();
+  const golden = buildGolden();
+  check(serialise(data) === serialise(buildWidgetData()) && serialise(golden) === serialise(buildGolden()), "widget export is not reproducible");
+  check(data.places.length === STATES.length, `widget export: ${data.places.length} places`);
+  for (const p of data.places) {
+    check(p.facts.length > 0 && p.map.d.startsWith("M"), `widget export: ${p.id} has no fact or map shape`);
+    for (const l of LANGS) check(p.name[l]?.trim() && p.capital[l]?.trim(), `widget export: ${p.id} has no ${l} name or capital`);
+  }
+  // Pick the place the way the Android widget does (only the exported order, start and step) and
+  // compare with the web app for every date in the table the Android tests use.
+  const start = Date.parse(`${data.cycleStart}T00:00:00Z`);
+  const n = data.places.length;
+  let mismatches = 0;
+  for (const g of golden.days) {
+    const days = Math.round((Date.parse(`${g.day}T00:00:00Z`) - start) / 86400000);
+    const p = data.places[(((days * data.cycleStep) % n) + n) % n];
+    const s = placeOfDay(g.day);
+    if (p.id !== s.id || g.id !== s.id || g.fact !== factIndexOfDay(g.day, s.facts.length) || p.facts[g.fact] !== s.facts[g.fact]) mismatches++;
+  }
+  check(golden.days.length > 1000 && mismatches === 0, `widget export: ${mismatches} of ${golden.days.length} days pick a different place or fact`);
 }
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

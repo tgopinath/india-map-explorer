@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ArrowRight, BookOpenText, Landmark, Lightbulb, Volume2 } from "lucide-react";
 import { IndiaOutlineDefs, StateLocator } from "@/components/StateLocator";
 import { Button, Card, LinkButton, Loading, PageHeader } from "@/components/ui";
@@ -10,18 +10,24 @@ import { useIndiaMap } from "@/lib/geo";
 import { placeNames, stateCapitalLine } from "@/lib/i18n";
 import { actions, useToday } from "@/lib/progress";
 import { speakLocal } from "@/lib/speech";
-import { placeOfDay } from "@/lib/today";
+import { factIndexOfDay, placeOfDay, validDay } from "@/lib/today";
 import { useLang, useT } from "@/lib/useLang";
 
-/** Place of the Day: one Indian state or UT a day. Opened from the app's home-screen shortcut. */
+/** `?day=YYYY-MM-DD` from the Android home-screen widget, so a tap opens the place the widget showed. */
+const linkedDay = () => validDay(new URLSearchParams(window.location.search).get("day"));
+const useLinkedDay = () => useSyncExternalStore(() => () => {}, linkedDay, () => "");
+
+/** Place of the Day: one Indian state or UT a day. Opened from the app's home-screen shortcut and widget. */
 export default function TodayPage() {
-  const day = useToday();
+  const today = useToday();
+  const linked = useLinkedDay();
+  const day = linked || today;
   const lang = useLang();
   const T = useT();
   const { features } = useIndiaMap();
   const s = day ? placeOfDay(day) : null;
   const local = s ? placeNames(s.id, lang) : null;
-  const fact = s ? s.facts[(day.charCodeAt(day.length - 1) + s.facts.length) % s.facts.length] : "";
+  const fact = s ? s.facts[factIndexOfDay(day, s.facts.length)] : "";
 
   const say = () => {
     if (!s) return;

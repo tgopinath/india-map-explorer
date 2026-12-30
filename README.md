@@ -22,7 +22,7 @@ npm run build      # production build
 | Landmarks 360 | `/landmarks`, `/landmarks/[id]` | 32 landmarks by category (historical, modern, natural, religious, ancient, famous buildings) with photo, location, period, style, facts, globe, satellite view and 360° Street View; three secret destinations unlock with progress |
 | Cultures & Food | `/cultures` | Flip cards for traditional food (ingredients, facts), clothing and festivals; greetings spoken in their own language |
 | Story Books | `/books`, `/books/[id]` | 13 short original picture books about Indian states (animals, festivals, food, land and water), 8–9 illustrated pages each, in English and Tamil. **Read to me** reads each page aloud, highlights each word as it is spoken and turns the page by itself; tap any word to hear it alone. Finishing a book gives 50 points |
-| Place of the Day | `/today` | One state or Union Territory a day, the same for everyone, with its map, capital, a fact and its story book if it has one. Also a shortcut on the installed app's icon |
+| Place of the Day | `/today` | One state or Union Territory a day, the same for everyone, with its map, capital, a fact and its story book if it has one. Also a shortcut on the installed app's icon and an Android home-screen widget |
 | Explore India | `/explore` | Zoomable state map, search, capital / neighbours / district count panel, colour by region |
 | Maps of India | `/maps` | Theme maps: 10 great rivers (simplified courses through real towns), mountain ranges with 10 peaks, and 17 history sites from Dholavira to Dandi; tap one to hear about it |
 | Learn States | `/states`, `/states/[id]` | Filterable list; state page with map, capital, languages, districts, places, facts |
@@ -97,9 +97,19 @@ Translations live in `src/lib/i18n.ts` (Tamil state names come from `src/data/st
 
 Stories are in `src/data/books.ts`: per page an English line, a Tamil line and a scene (sky, land and up to three things) that `src/components/BookArt.tsx` paints as an SVG picture. Each book lists where its facts were checked. `npm run validate` checks there are at least 12 books of 6–10 pages, that every page has English and Tamil-script text of at most 30 words, that numbers in the English (dates, heights) also appear in the Tamil, and that each book belongs to a real state.
 
-## Home-screen shortcut (no widget)
+## Home-screen widget and shortcuts
 
-`src/app/manifest.ts` adds two app shortcuts, **Place of the Day** and **Story Books**: long-press the installed app's icon on Android (or right-click it on Windows/macOS Chrome and Edge). A true home-screen widget isn't built: this repo has no Android or Capacitor project (the Android app is a separate WebView wrapper that only loads this site), and web-app widgets are only supported on Windows. A native "Place of the day" widget would belong in that wrapper and could open `/today`.
+**Android widget.** The Android app has a **Place of the Day** home-screen widget: the same state or Union Territory as `/today`, with a map of India with the place coloured in, its name and capital in the child's app language (English name underneath), its region and the day's fact. 2×2 and 4×2, light and dark, offline, and it changes just after midnight. Tapping it opens `/today?day=YYYY-MM-DD`, which shows that day's place. The widget's code lives with the Android shell in the private repo `tgopinath/android-wrappers` (`map-explorer/`), where releases are built.
+
+The widget doesn't run this app's code, so `scripts/widget-data.ts` exports what it needs from the same sources: the Place of the Day order and step from `src/lib/today.ts`, names and capitals in all six languages, the facts, and each place's map shape in the same frame as the app's small locator map. It also writes a table of this app's picks for every date from June 2025 to December 2028, which the Android unit tests compare against. After changing states, names, facts or the daily pick, regenerate both files into the Android shell and commit them there:
+
+```bash
+npm run build:widget -- --out ../android-wrappers/map-explorer/android/app
+```
+
+Without `--out` it writes to `build/widget-data/` (gitignored). `npm run validate` checks the export is reproducible, complete in every language, and that its order and step give the same place and fact as `/today` on every date in the table.
+
+**Shortcuts.** `src/app/manifest.ts` adds two app shortcuts, **Place of the Day** and **Story Books**: long-press the installed web app's icon on Android (or right-click it on Windows/macOS Chrome and Edge).
 
 ## Offline play
 
