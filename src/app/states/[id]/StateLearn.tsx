@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { ArrowRight, Camera, Landmark, Languages, Lightbulb, Map as MapIcon, Puzzle, Users } from "lucide-react";
 import MapView from "@/components/MapView";
-import { Card, DataStatusBadge, LinkButton, Loading, PageHeader, ShowMore, TamilName } from "@/components/ui";
+import { Card, DataStatusBadge, LinkButton, Loading, PageHeader, ShowMore } from "@/components/ui";
 import { districtsLabel, getState, REGION_COLOURS, stateName } from "@/lib/content";
 import { useDistrictMap } from "@/lib/geo";
 import { actions } from "@/lib/progress";
@@ -27,8 +27,12 @@ export default function StateLearn({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <PageHeader back="/states" backLabel={T("allStates")} title={local?.name ?? s.name} subtitle={where} />
-      {local && local.name !== s.name && <p lang="en" dir="ltr" className="-mt-5 mb-1 text-lg font-bold text-ink-soft">{s.name}</p>}
-      <TamilName stateId={s.id} text={s.ta?.name} className="-mt-4 font-display text-xl font-bold text-primary" />
+      {/* The title is in the child's language; the English name sits under it. */}
+      {local && local.name !== s.name && (
+        <p lang="en" className="-mt-4 font-display text-xl font-bold text-primary">
+          <bdi>{s.name}</bdi>
+        </p>
+      )}
 
       {/* Left: map, then key facts below it. Right: neighbours, places, facts. */}
       <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
