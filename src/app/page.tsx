@@ -14,7 +14,7 @@ import { missionState } from "@/lib/missions";
 import { levelFor, useProgress, useToday } from "@/lib/progress";
 import { continentColour, countryName, getCountry } from "@/lib/world";
 import { placeOfDay } from "@/lib/today";
-import { stateNameIn, t } from "@/lib/i18n";
+import { countryIn, stateNameIn, t } from "@/lib/i18n";
 import { BOOKS } from "@/data/books";
 import BookArt from "@/components/BookArt";
 
@@ -38,7 +38,10 @@ export default function Home() {
   const dailyDone = Boolean(day && p.games[`daily:${day}`]);
   const stamps = Object.entries(p.stamps).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 6);
   const tnTotal = getDistricts(PILOT_STATE).length;
-  const greeting = p.points === 0 ? "Hi! I'm Gaju. Ready to explore India and the world?" : `Welcome back, ${lvl.name}! Where shall we go today?`;
+  const lang = p.voiceLang;
+  const T = (k: Parameters<typeof t>[1]) => t(lang, k);
+  // English greets with the level name; other languages without it (level names are English only).
+  const greeting = p.points === 0 ? T("heroHello") : lang === "en" ? `Welcome back, ${lvl.name}! Where shall we go today?` : T("heroBack");
 
   return (
     <div className="space-y-7">
@@ -47,13 +50,13 @@ export default function Home() {
         <div className="relative z-10">
           <p className="font-display text-lg font-semibold text-secondary">{greeting}</p>
           <h1 className="mt-1 text-4xl font-extrabold leading-tight sm:text-5xl">Map Explorer</h1>
-          <p className="mt-2 max-w-md text-lg text-white/85">Travel across India and the world — discover places, cultures and food, play games and fill your passport.</p>
+          <p className="mt-2 max-w-md text-lg text-white/85">{T("heroText")}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <LinkButton href="/world" tone="secondary">
-              <Globe2 className="size-5" /> Explore the world
+              <Globe2 className="size-5" /> {T("exploreTheWorld")}
             </LinkButton>
             <LinkButton href="/explore" tone="white">
-              <Compass className="size-5" /> Explore India
+              <Compass className="size-5" /> {T("exploreIndia")}
             </LinkButton>
           </div>
         </div>
@@ -62,14 +65,14 @@ export default function Home() {
             <GlobeView
               features={features}
               fillFor={(f) => (f.properties.id === "in" ? "#ff8b5c" : getCountry(f.properties.id) ? continentColour(getCountry(f.properties.id)!.continent) : STATE_FILLS[f.properties.c])}
-              nameFor={countryName}
+              nameFor={(id) => countryIn(id, lang) ?? countryName(id)}
               markers={MARKERS}
               onMarker={(id) => router.push(`/landmarks/${id}`)}
               onSelect={(id) => router.push(id === "in" ? "/explore" : `/world/${id}`)}
               autoRotate
               showControls={false}
               height="min(52vh, 380px)"
-              ariaLabel="Spinning globe. Tap a country to visit it"
+              ariaLabel={T("globeLabel")}
             />
           ) : (
             <div className="h-[min(52vh,380px)]" />

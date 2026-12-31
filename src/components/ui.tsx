@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState, type ComponentProps, type ReactNode } from "react";
+
+import { useLang } from "@/lib/useLang";
 import { AlertTriangle, ArrowLeft, BadgeCheck, ChevronDown, ChevronUp, Info, Star, Volume2 } from "lucide-react";
 import type { DataStatus } from "@/lib/content";
 import { speakLines } from "@/lib/speech";
 import { useProgress } from "@/lib/progress";
-import { stateNameIn } from "@/lib/i18n";
+import { stateNameIn, t } from "@/lib/i18n";
 
 type Tone = "primary" | "secondary" | "success" | "accent" | "ghost" | "white";
 
@@ -44,7 +46,7 @@ export function PageHeader({
   subtitle,
   children,
   back,
-  backLabel = "Go back",
+  backLabel,
 }: {
   title: string;
   subtitle?: ReactNode;
@@ -52,6 +54,8 @@ export function PageHeader({
   back?: string | (() => void);
   backLabel?: string;
 }) {
+  const lang = useLang();
+  backLabel ??= t(lang, "goBack");
   // On wide screens the arrow hangs in the margin so the title lines up with the content below.
   const cls =
     "mt-1 grid size-11 shrink-0 place-items-center rounded-full bg-white text-primary shadow-[0_3px_0_#d5dcea] transition hover:bg-primary-soft active:translate-y-px xl:absolute xl:-left-[4.25rem] xl:top-0 xl:mt-0 xl:size-12";
@@ -74,8 +78,8 @@ export function PageHeader({
             <button
               type="button"
               onClick={() => speakLines([title, typeof subtitle === "string" ? subtitle : ""], { force: true })}
-              aria-label={`Read: ${title}`}
-              title="Read this out"
+              aria-label={t(lang, "readTitle", { title })}
+              title={t(lang, "readThisOut")}
               data-no-announce
               className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition hover:bg-primary hover:text-white active:translate-y-px"
             >
@@ -91,8 +95,9 @@ export function PageHeader({
 }
 
 export function Stars({ count, max = 3, size = "size-6" }: { count: number; max?: number; size?: string }) {
+  const lang = useLang();
   return (
-    <span className="inline-flex gap-0.5" aria-label={`${count} of ${max} stars`}>
+    <span className="inline-flex gap-0.5" aria-label={t(lang, "starsOf", { n: count, max })}>
       {Array.from({ length: max }, (_, i) => (
         <Star
           key={i}
@@ -196,6 +201,7 @@ export function ShowMore<T>({
   as?: "div" | "ul";
 }) {
   const [open, setOpen] = useState(false);
+  const lang = useLang();
   const shown = open ? items : items.slice(0, initial);
   const hidden = items.length - initial;
   return (
@@ -207,16 +213,16 @@ export function ShowMore<T>({
             type="button"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
-            aria-label={open ? "Show less" : `Show ${hidden} ${noun}`}
+            aria-label={open ? t(lang, "showLess") : lang === "en" ? `Show ${hidden} ${noun}` : t(lang, "showMoreN", { n: hidden })}
             className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-display text-lg font-bold text-primary shadow-[0_3px_0_#d5dcea] transition hover:bg-primary-soft active:translate-y-px"
           >
             {open ? (
               <>
-                Show less <ChevronUp className="size-5" />
+                {t(lang, "showLess")} <ChevronUp className="size-5" />
               </>
             ) : (
               <>
-                More <span className="rounded-full bg-primary-soft px-2 text-sm">+{hidden}</span> <ChevronDown className="size-5" />
+                {t(lang, "more")} <span className="rounded-full bg-primary-soft px-2 text-sm">+{hidden}</span> <ChevronDown className="size-5" />
               </>
             )}
           </button>

@@ -10,6 +10,9 @@ import { Nick } from "@/components/live/Scoreboard";
 import { Button, Card, Loading, PageHeader } from "@/components/ui";
 import { freeNicks, QUESTION_COUNTS, SECONDS, TOPICS, type TopicId } from "@/lib/live/quiz";
 import { cleanupExpired, createRoom } from "@/lib/live/rooms";
+import { lt, topicText } from "@/lib/live/liveText";
+import { htmlAttrs } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
 
 const SAVED = "imx-live-host";
 
@@ -45,6 +48,7 @@ export default function HostPage() {
   const [seat, setSeat] = useState<{ a: number; b: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const lang = useLang();
 
   useEffect(() => {
     const saved = sessionStorage.getItem(SAVED);
@@ -64,7 +68,7 @@ export default function HostPage() {
       sessionStorage.setItem(SAVED, code);
       setRoom(code);
     } catch {
-      setError("Can't reach the quiz right now. Check the internet and try again.");
+      setError(lt(lang, "cantReach"));
     } finally {
       setBusy(false);
     }
@@ -78,17 +82,17 @@ export default function HostPage() {
   if (room)
     return (
       <div>
-        <PageHeader title="Live quiz" back={exit} backLabel="Leave the room" />
+        <PageHeader title={lt(lang, "liveQuiz")} back={exit} backLabel={lt(lang, "leaveRoom")} />
         <LiveGame code={room} onExit={exit} />
       </div>
     );
 
   return (
-    <div className="space-y-5">
-      <PageHeader back="/live" title="Host a live quiz" subtitle="Everyone gets the same questions at the same time, each in their own language. Show this screen on a projector or share the code." />
+    <div className="space-y-5" lang={htmlAttrs(lang).lang}>
+      <PageHeader back="/live" title={lt(lang, "hostQuiz")} subtitle={lt(lang, "hostIntro")} />
       <Card className="space-y-5">
         <fieldset className="space-y-2">
-          <legend className="font-display text-lg font-bold">Topic</legend>
+          <legend className="font-display text-lg font-bold">{lt(lang, "topic")}</legend>
           <div role="radiogroup" className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 lg:grid-cols-3" data-testid="topics">
             {TOPICS.map((t) => (
               <button
@@ -101,29 +105,30 @@ export default function HostPage() {
               >
                 <span aria-hidden className="text-3xl">{t.emoji}</span>
                 <span className="min-w-0">
-                  <span className="block font-display text-lg font-extrabold leading-tight">{t.title}</span>
-                  <span className="text-sm text-ink-soft">{t.blurb}</span>
+                  <span className="block font-display text-lg font-extrabold leading-tight">{topicText(t.id, lang).title}</span>
+                  <span className="text-sm text-ink-soft">{topicText(t.id, lang).blurb}</span>
                 </span>
               </button>
             ))}
           </div>
         </fieldset>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Choice label="Questions" value={count} options={QUESTION_COUNTS} onChange={setCount} testid="counts" />
-          <Choice label="Seconds per question" value={secs} options={SECONDS} onChange={setSecs} testid="seconds" />
+          <Choice label={lt(lang, "questions")} value={count} options={QUESTION_COUNTS} onChange={setCount} testid="counts" />
+          <Choice label={lt(lang, "secondsPerQ")} value={secs} options={SECONDS} onChange={setSecs} testid="seconds" />
         </div>
         <label className="flex items-center gap-3 rounded-2xl bg-bg p-3">
           <input type="checkbox" checked={plays} onChange={(e) => setPlays(e.target.checked)} className="size-6 accent-[#356ae6]" data-testid="host-plays" />
           <span className="min-w-0 font-display text-lg font-bold">
-            I&apos;m playing too{plays && seat ? <> as <Nick a={seat.a} b={seat.b} /></> : null}
+            {lt(lang, "playingToo")}
+            {plays && seat ? <>: <Nick a={seat.a} b={seat.b} /></> : null}
           </span>
         </label>
         {error && <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 font-bold text-[#a8262b]">{error}</p>}
         <Button className="w-full" onClick={() => void create()} disabled={busy} data-testid="create-room">
-          <Play className="size-5" /> Make the room
+          <Play className="size-5" /> {lt(lang, "makeRoom")}
         </Button>
         <p className="text-sm text-ink-soft">
-          Rooms close after 3 hours. Players join with a code and pick an explorer name from a list: no sign-up, no typing names, no chat.
+          {lt(lang, "roomsClose")}
         </p>
       </Card>
     </div>

@@ -12,7 +12,7 @@ import { Button, Card, Loading } from "@/components/ui";
 import { MascotSays } from "@/components/Mascot";
 import { celebrate, playSound } from "@/lib/celebrate";
 import { useLang } from "@/lib/useLang";
-import { lt } from "@/lib/live/liveText";
+import { lt, topicText } from "@/lib/live/liveText";
 import { answerIndex, liveQuestions, MIN_PLAYERS, nickName, scoreboard, TOPICS, type AnswerRow, type PlayerRow } from "@/lib/live/quiz";
 import {
   closeQuestion, deleteRoom, fetchAnswers, finishRoom, leaveRoom, myUid, openQuestion, removePlayer, serverNow, submitAnswer, watchAnswered,
@@ -156,7 +156,7 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
   };
 
   if (error && room === undefined) return <Card role="alert">{error}</Card>;
-  if (room === undefined || !uid) return <Loading label="Opening the room…" />;
+  if (room === undefined || !uid) return <Loading label={lt(lang, "openingRoom")} />;
   if (room === null)
     return (
       <Card className="space-y-4 text-center">
@@ -167,7 +167,7 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
   if (removed && !isHost)
     return (
       <Card className="space-y-4 text-center">
-        <p className="font-display text-2xl font-bold">You left this room.</p>
+        <p className="font-display text-2xl font-bold">{lt(lang, "youLeft")}</p>
         <Button onClick={onExit}>OK</Button>
       </Card>
     );
@@ -182,10 +182,10 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
         {isHost ? (
           <Card className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0 space-y-2">
-              <p className="font-display text-lg font-bold text-ink-soft">Join at {joinUrl.replace(/^https?:\/\//, "").replace(/\?.*$/, "")} with code</p>
+              <p className="font-display text-lg font-bold text-ink-soft">{lt(lang, "joinAt", { url: joinUrl.replace(/^https?:\/\//, "").replace(/\?.*$/, "") })}</p>
               <p className="break-all font-display text-6xl font-extrabold tracking-[0.18em] text-primary sm:text-7xl lg:text-8xl" data-testid="room-code">{room.code}</p>
               <p className="text-lg text-ink-soft">
-                {topic.emoji} {topic.title} · {room.count} questions · {room.secs} s each
+                {topic.emoji} {topicText(topic.id, lang).title} · {lt(lang, "lobbyInfo", { count: room.count, secs: room.secs })}
               </p>
             </div>
             <div className="mx-auto w-48 sm:w-56">
@@ -204,14 +204,14 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
             <span className="text-base font-semibold text-ink-soft">/ {room.max}</span>
           </h2>
           {players.length === 0 ? (
-            <p className="text-ink-soft">Waiting for explorers to join…</p>
+            <p className="text-ink-soft">{lt(lang, "waitingJoin")}</p>
           ) : (
             <ul className="flex flex-wrap gap-2">
               {[...players].sort((a, b) => a.joined - b.joined).map((p) => (
                 <li key={p.uid} className={`flex items-center gap-1 rounded-full py-1.5 ps-3 pe-1.5 font-display text-lg font-bold animate-pop ${p.uid === uid ? "bg-primary-soft" : "bg-bg"}`}>
                   <Nick a={p.a} b={p.b} />
                   {isHost && p.uid !== uid ? (
-                    <button type="button" onClick={() => act(() => removePlayer(code, p.uid))} aria-label={`Remove ${nickName(p.a, p.b)}`} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-[#a8262b]">
+                    <button type="button" onClick={() => act(() => removePlayer(code, p.uid))} aria-label={lt(lang, "removePlayer", { name: nickName(p.a, p.b) })} className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-danger-soft hover:text-[#a8262b]">
                       <UserMinus className="size-4" />
                     </button>
                   ) : (
@@ -226,15 +226,15 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
           {isHost ? (
             <>
               <Button className="flex-1" disabled={busy || players.length < MIN_PLAYERS} onClick={() => act(() => openQuestion(code, 0))} data-testid="start-quiz">
-                <Play className="size-5" /> {players.length < MIN_PLAYERS ? `Needs ${MIN_PLAYERS} players` : `Start the quiz`}
+                <Play className="size-5" /> {players.length < MIN_PLAYERS ? lt(lang, "needsPlayers", { n: MIN_PLAYERS }) : lt(lang, "startQuiz")}
               </Button>
               <Button tone="white" disabled={busy} onClick={() => act(async () => { await deleteRoom(code); onExit(); })}>
-                <Trash2 className="size-5" /> Close room
+                <Trash2 className="size-5" /> {lt(lang, "closeRoom")}
               </Button>
             </>
           ) : (
             <Button tone="white" onClick={() => act(async () => { await leaveRoom(code); onExit(); })}>
-              <DoorOpen className="size-5" /> Leave
+              <DoorOpen className="size-5" /> {lt(lang, "leave")}
             </Button>
           )}
         </div>
@@ -264,7 +264,7 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
           {isHost ? (
             <Button disabled={busy} onClick={() => act(async () => { await deleteRoom(code); onExit(); })} data-testid="end-room">
-              <Trash2 className="size-5" /> End and delete the room
+              <Trash2 className="size-5" /> {lt(lang, "endRoom")}
             </Button>
           ) : (
             <Button onClick={onExit}>OK</Button>
@@ -305,19 +305,19 @@ export default function LiveGame({ code, onExit }: { code: string; onExit: () =>
           {open ? (
             <>
               <p className="text-center font-display text-lg font-bold" data-testid="answered-count">
-                {answered.length} / {players.length} answered
+                {lt(lang, "answeredCount", { a: answered.length, n: players.length })}
               </p>
               <Button tone="white" disabled={busy} onClick={() => act(() => closeQuestion(code))}>
-                Show the answer now
+                {lt(lang, "showAnswer")}
               </Button>
             </>
           ) : last ? (
             <Button disabled={busy} onClick={() => act(() => finishRoom(code))} data-testid="host-next">
-              <Trophy className="size-5" /> See the podium
+              <Trophy className="size-5" /> {lt(lang, "seePodium")}
             </Button>
           ) : (
             <Button disabled={busy} onClick={() => act(() => openQuestion(code, room.q + 1))} data-testid="host-next">
-              Next question <ArrowRight className="size-5" />
+              {lt(lang, "nextQuestion")} <ArrowRight className="size-5" />
             </Button>
           )}
         </div>

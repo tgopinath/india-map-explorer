@@ -29,13 +29,13 @@ function WeeklyBoard({ week, refresh }: { week: number; refresh: number }) {
         const r = await bt.topScores(WEEKLY_BOARD, { period: "week", limit: 20, date: weekMonday(week) });
         if (on) setBoard({ online: r.online, entries: r.entries ?? [], me: r.me ?? null, note: r.note ?? null });
       } catch {
-        if (on) setBoard({ online: false, entries: [], me: null, note: "The leaderboard is offline right now." });
+        if (on) setBoard({ online: false, entries: [], me: null, note: lt(lang, "boardOffline") });
       }
     });
     return () => {
       on = false;
     };
-  }, [week, refresh]);
+  }, [week, refresh, lang]);
   return (
     <Card className="space-y-3" data-testid="weekly-board">
       <h2 className="flex items-center gap-2 text-2xl font-extrabold">
@@ -197,7 +197,7 @@ export default function WeeklyPage() {
                   {finished.score.toLocaleString()} · {finished.correct} / {qs.length}
                 </p>
               ) : (
-                <p className="text-ink-soft">This week&apos;s try was started but not finished.</p>
+                <p className="text-ink-soft">{lt(lang, "unfinished")}</p>
               )}
             </>
           ) : (
@@ -205,7 +205,7 @@ export default function WeeklyPage() {
               <p className="flex items-center gap-2 font-display text-xl font-bold">
                 <CalendarDays className="size-6 shrink-0 text-[#b47c00]" /> Everyone in the world gets these same questions this week.
               </p>
-              <p className="text-ink-soft">Answer fast: a right answer is worth 500 points plus up to 500 more for speed.</p>
+              <p className="text-ink-soft">{lt(lang, "answerFast")}</p>
               <Button className="w-full" onClick={() => void begin()} data-testid="weekly-start">
                 <Play className="size-5" /> {lt(lang, "start")}
               </Button>

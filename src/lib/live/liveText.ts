@@ -51,3 +51,17 @@ export function liveOption(english: string, lang: Lang): string | null {
   const id = COUNTRY_BY_NAME.get(english);
   return id ? countryIn(id, lang) : null;
 }
+
+const TOPIC_KEYS: Record<string, [LiveKey, LiveKey]> = {
+  states: ["topicStates", "topicStatesBlurb"],
+  capitals: ["topicCapitals", "topicCapitalsBlurb"],
+  neighbours: ["topicNeighbours", "topicNeighboursBlurb"],
+  world: ["topicWorld", "topicWorldBlurb"],
+  landmarks: ["topicLandmarks", "topicLandmarksBlurb"],
+  mixed: ["topicMixed", "topicMixedBlurb"],
+};
+/** A live-quiz topic's title and one-line blurb in the language. */
+export function topicText(id: string, lang: Lang) {
+  const k = TOPIC_KEYS[id];
+  return k ? { title: lt(lang, k[0]), blurb: lt(lang, k[1]) } : { title: id, blurb: "" };
+}

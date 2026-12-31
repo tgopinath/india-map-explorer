@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountryName } from "@/lib/useLang";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
@@ -11,9 +12,10 @@ import { useWorldMap } from "@/lib/geo";
 import { actions, useProgress } from "@/lib/progress";
 import { speakLines } from "@/lib/speech";
 import { continentInfo, landmarksOnContinent, mediaFor } from "@/lib/explorer";
-import { CONTINENT_BOX, CONTINENT_FOCUS, CONTINENTS, continentLabel, COUNTRIES, countryName, getCountry, isCountry, type Continent } from "@/lib/world";
+import { CONTINENT_BOX, CONTINENT_FOCUS, CONTINENTS, continentLabel, COUNTRIES, getCountry, isCountry, type Continent } from "@/lib/world";
 
 export default function ContinentExplorer({ id }: { id: Continent }) {
+  const countryName = useCountryName();
   const k = CONTINENTS.find((x) => x.id === id)!;
   const info = continentInfo(id);
   const { features } = useWorldMap();
@@ -127,7 +129,7 @@ export default function ContinentExplorer({ id }: { id: Continent }) {
                 href={c.id === "in" ? "/explore" : `/world/${c.id}`}
                 className={`flex items-center gap-2 rounded-2xl border-2 bg-white px-3 py-2 font-semibold transition hover:border-primary/40 ${p.countriesExplored.includes(c.id) ? "border-success" : "border-line"}`}
               >
-                <Flag id={c.id} size={28} /> <span className="truncate">{c.name}</span>
+                <Flag id={c.id} size={28} /> <span className="truncate">{countryName(c.id)}</span>
               </Link>
             )}
           />

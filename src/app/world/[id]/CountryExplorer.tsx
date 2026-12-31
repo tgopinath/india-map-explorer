@@ -1,5 +1,7 @@
 "use client";
 
+import { useCountryName, useLang } from "@/lib/useLang";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { Building2, Cloud, Coins, Landmark, Languages, Mountain, PawPrint, Sparkles, Stamp, Users, Volume2 } from "lucide-react";
@@ -10,9 +12,11 @@ import { useWorldMap } from "@/lib/geo";
 import { actions, useProgress } from "@/lib/progress";
 import { speak, speakNative } from "@/lib/speech";
 import { clothingIn, countryDetails, describeCountry, festivalsIn, foodsIn, greetingsIn, landmarksIn, mediaFor } from "@/lib/explorer";
-import { continentColour, continentLabel, CONTINENTS, countryName, getCountry, peopleText } from "@/lib/world";
+import { continentColour, continentLabel, CONTINENTS, getCountry, peopleText } from "@/lib/world";
 
 export default function CountryExplorer({ id }: { id: string }) {
+  const countryName = useCountryName();
+  const lang = useLang();
   const c = getCountry(id)!;
   const d = countryDetails(c);
   const { features } = useWorldMap();
@@ -33,7 +37,7 @@ export default function CountryExplorer({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader back="/world" backLabel="World" title={c.name} subtitle={c.name === c.continent ? "A continent of its own" : `${continentLabel(c.continent)}${c.subregion && c.subregion !== c.continent ? ` · ${c.subregion}` : ""}`}>
+      <PageHeader back="/world" backLabel="World" title={countryName(c.id)} subtitle={c.name === c.continent ? "A continent of its own" : `${continentLabel(c.continent)}${c.subregion && c.subregion !== c.continent ? ` · ${c.subregion}` : ""}`}>
         <div className="flex items-center gap-3">
           <Flag id={id} size={84} />
           {stamped && (
@@ -54,7 +58,7 @@ export default function CountryExplorer({ id }: { id: string }) {
               selectedId={id}
               focus={focus}
               height="min(52vh, 460px)"
-              ariaLabel={`Globe showing where ${c.name} is`}
+              ariaLabel={t(lang, "countryGlobe", { name: countryName(c.id) })}
             />
           ) : (
             <Loading label="Spinning the globe…" />

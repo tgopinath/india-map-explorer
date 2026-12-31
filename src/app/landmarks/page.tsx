@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountryName } from "@/lib/useLang";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Lock, Search } from "lucide-react";
@@ -9,16 +10,17 @@ import { CATEGORIES, LANDMARKS, type LandmarkCategory } from "@/lib/explorer";
 import { isUnlocked, SECRET_DESTINATIONS } from "@/lib/missions";
 import { actions, useProgress } from "@/lib/progress";
 import { speak } from "@/lib/speech";
-import { countryName } from "@/lib/world";
+
 
 export default function LandmarksPage() {
+  const countryName = useCountryName();
   const p = useProgress();
   const [cat, setCat] = useState<LandmarkCategory | "all">("all");
   const [country, setCountry] = useState("all");
   const [q, setQ] = useState("");
   useEffect(() => actions.visit("/landmarks", "Landmarks 360"), []);
 
-  const countries = useMemo(() => [...new Set(LANDMARKS.map((l) => l.country))].sort((a, b) => countryName(a).localeCompare(countryName(b))), []);
+  const countries = useMemo(() => [...new Set(LANDMARKS.map((l) => l.country))].sort((a, b) => countryName(a).localeCompare(countryName(b))), [countryName]);
   const list = LANDMARKS.filter(
     (l) =>
       (cat === "all" || l.category === cat) &&

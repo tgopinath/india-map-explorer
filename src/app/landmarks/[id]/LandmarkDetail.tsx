@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountryName } from "@/lib/useLang";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, Compass, Globe2, Landmark as LandmarkIcon, Lock, MapPin, Satellite, Sparkles, Volume2 } from "lucide-react";
@@ -11,11 +12,12 @@ import { CATEGORIES, getLandmark, landmarksIn, mediaFor } from "@/lib/explorer";
 import { isUnlocked } from "@/lib/missions";
 import { actions, useProgress } from "@/lib/progress";
 import { speakLines } from "@/lib/speech";
-import { continentColour, countryName, getCountry } from "@/lib/world";
+import { continentColour, getCountry } from "@/lib/world";
 
 type Tab = "globe" | "satellite" | "street";
 
 export default function LandmarkDetail({ id }: { id: string }) {
+  const countryName = useCountryName();
   const l = getLandmark(id)!;
   const m = mediaFor(id);
   const p = useProgress();

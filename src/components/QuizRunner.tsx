@@ -9,7 +9,7 @@ import { Mascot, MascotSays, type Mood } from "./Mascot";
 import { Button, Card, LinkButton, Loading, ProgressBar, Stars } from "./ui";
 import { getDistricts, getState, STATES } from "@/lib/content";
 import { DISTRICT_FILLS, STATE_FILLS, useDistrictMap, useIndiaMap, useWorldMap, type RegionFeature } from "@/lib/geo";
-import { countryName, getCountry } from "@/lib/world";
+import { getCountry } from "@/lib/world";
 import { countryDetails } from "@/lib/explorer";
 
 const answerCentre = (id: string): [number, number] | null => {
@@ -22,7 +22,7 @@ import { actions, starsFor } from "@/lib/progress";
 import { celebrate, playSound } from "@/lib/celebrate";
 import { hasVoice, speak, speakLocal } from "@/lib/speech";
 import { localOption, type Lang } from "@/lib/i18n";
-import { useLang, useT } from "@/lib/useLang";
+import { useLang, useT, useCountryName } from "@/lib/useLang";
 
 export interface RunResult {
   total: number;
@@ -44,6 +44,7 @@ interface Props {
 }
 
 export default function QuizRunner({ make, stateId, onFinish, backHref, backLabel }: Props) {
+  const countryName = useCountryName();
   // Questions are random, so build them after mount to keep server and client HTML identical.
   const [qs, setQs] = useState<Question[]>([]);
   const [i, setI] = useState(0);
@@ -266,9 +267,9 @@ export default function QuizRunner({ make, stateId, onFinish, backHref, backLabe
               </h2>
               <button
                 type="button"
-                aria-label="Read the question"
+                aria-label={T("readQuestion")}
                 data-no-announce
-                title="Read the question"
+                title={T("readQuestion")}
                 onClick={() => sayQuestion(q, true)}
                 className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]"
               >

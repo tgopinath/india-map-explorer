@@ -6,6 +6,8 @@ import { Maximize2, Minimize2, Minus, Pause, Play, Plus, RotateCcw } from "lucid
 import type { RegionFeature } from "@/lib/geo";
 import type { RegionMark } from "./MapView";
 import { useFullscreen } from "./MapView";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/useLang";
 
 export interface GlobeMarker {
   id: string;
@@ -60,6 +62,7 @@ export default function GlobeView({
   const anim = useRef<{ from: [number, number]; to: [number, number]; z0: number; z1: number; t0: number } | null>(null);
   const markerHits = useRef<{ id: string; x: number; y: number }[]>([]);
   const [hoverName, setHoverName] = useState<string | null>(null);
+  const lang = useLang();
   const props = useRef({ fillFor, marks, selectedId, markers, nameFor });
   useEffect(() => {
     props.current = { fillFor, marks, selectedId, markers, nameFor };
@@ -374,7 +377,7 @@ export default function GlobeView({
       <canvas
         ref={canvasRef}
         role="application"
-        aria-label={`${ariaLabel}. Drag to spin, pinch or use plus and minus to zoom, arrow keys to turn, Enter to pick the country in the middle.`}
+        aria-label={`${ariaLabel}. ${t(lang, "globeHelp")}`}
         tabIndex={0}
         className="absolute inset-0 block size-full cursor-grab touch-none outline-none focus-visible:ring-4 focus-visible:ring-primary/40 active:cursor-grabbing"
         style={{ width: size.w, height: size.h }}

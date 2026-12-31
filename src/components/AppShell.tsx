@@ -347,7 +347,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav className="m3-web fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Main">
+      <nav className="m3-web fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label={t(p.voiceLang, "mainNav")}>
         <div className="grid grid-cols-6">
           {NAV.filter((n) => MOBILE_MAIN.includes(n.href)).map(({ href, label, short, icon: Icon }) => {
             const on = isActive(path, href);
@@ -493,7 +493,7 @@ const INDIA_TABS: { href: string; label: UIKey }[] = [
 /** Explore India's own little menu, shown on all its pages. */
 function IndiaTabs({ path, lang }: { path: string; lang: Lang }) {
   return (
-    <nav aria-label="Explore India" className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]">
+    <nav aria-label={t(lang, "exploreIndia")} className="mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-[var(--shadow-card)]">
       {INDIA_TABS.map((tab) => {
         const on = path === tab.href || path.startsWith(tab.href + "/");
         return (

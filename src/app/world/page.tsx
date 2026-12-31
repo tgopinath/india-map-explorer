@@ -1,5 +1,7 @@
 "use client";
 
+import { useCountryName, useLang } from "@/lib/useLang";
+import { t } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Coins, Globe2, Landmark, Languages, Map as MapIcon, Rocket, Search, Users, Volume2 } from "lucide-react";
@@ -13,9 +15,7 @@ import { STATE_FILLS, useWorldMap, type RegionFeature } from "@/lib/geo";
 import { actions } from "@/lib/progress";
 import { speak } from "@/lib/speech";
 import { countryDetails, describeCountry, LANDMARKS, landmarksIn, mediaFor, foodsIn, festivalsIn } from "@/lib/explorer";
-import {
-  CONTINENT_FOCUS, CONTINENTS, continentColour, continentLabel, COUNTRIES, countryName, getCountry, isCountry, peopleText, type Continent,
-} from "@/lib/world";
+import { CONTINENT_FOCUS, CONTINENTS, continentColour, continentLabel, COUNTRIES, getCountry, isCountry, peopleText, type Continent } from "@/lib/world";
 
 type View = "globe" | "flat" | "google";
 
@@ -26,6 +26,8 @@ const MARKERS: GlobeMarker[] = LANDMARKS.flatMap((l) => {
 });
 
 export default function WorldPage() {
+  const countryName = useCountryName();
+  const lang = useLang();
   const { features, error } = useWorldMap();
   const [view, setView] = useState<View>("globe");
   const [selected, setSelected] = useState<string | null>(null);
@@ -41,8 +43,8 @@ export default function WorldPage() {
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.capitals.some((k) => k.toLowerCase().includes(q))).slice(0, 6);
-  }, [query]);
+    return COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || countryName(c.id).toLowerCase().includes(q) || c.capitals.some((k) => k.toLowerCase().includes(q))).slice(0, 6);
+  }, [query, countryName]);
 
   const centreOf = (id: string): [number, number] | null => {
     const d = getCountry(id) && countryDetails(getCountry(id)!);
@@ -94,7 +96,7 @@ export default function WorldPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a country or capital…"
-              aria-label="Search countries"
+              aria-label={t(lang, "searchCountries")}
               className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
             />
             {matches.length > 0 && (
@@ -186,7 +188,7 @@ export default function WorldPage() {
               onMarker={pickMarker}
               focus={focus}
               autoRotate={!selected}
-              ariaLabel="3D globe of the world"
+              ariaLabel={t(lang, "worldGlobeLabel")}
             />
           ) : (
             <MapView
@@ -200,7 +202,7 @@ export default function WorldPage() {
               focusId={selected}
               labelFor={(f) => countryName(f.properties.id)}
               nameFor={(f) => countryName(f.properties.id)}
-              ariaLabel="World map of countries"
+              ariaLabel={t(lang, "worldMapLabel")}
               maxHeight="72vh"
             />
           )}
@@ -262,6 +264,8 @@ export default function WorldPage() {
 }
 
 function CountryPanel({ id }: { id: string }) {
+  const countryName = useCountryName();
+  const lang = useLang();
   const c = getCountry(id)!;
   const d = countryDetails(c);
   const places = landmarksIn(id);
@@ -273,12 +277,12 @@ function CountryPanel({ id }: { id: string }) {
         <Flag id={id} size={64} />
         <div className="min-w-0 flex-1">
           {c.continent !== c.name && <Chip className="bg-primary-soft text-primary">{continentLabel(c.continent)}</Chip>}
-          <h2 className="mt-1 text-3xl font-extrabold leading-tight">{c.name}</h2>
+          <h2 className="mt-1 text-3xl font-extrabold leading-tight">{countryName(c.id)}</h2>
           {c.kind === "Dependency" && <p className="text-sm text-ink-soft">Part of {c.sovereign}</p>}
         </div>
         <button
           type="button"
-          aria-label="Listen again"
+          aria-label={t(lang, "listenAgain")}
           data-no-announce
           onClick={() => speak(describeCountry(id), { force: true })}
           className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]"

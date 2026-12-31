@@ -1,12 +1,13 @@
 "use client";
 
+import { useCountryName } from "@/lib/useLang";
 import DragMatch, { PlacedTick, type MatchRound } from "@/components/DragMatch";
 import GameShell from "@/components/games/GameShell";
 import { Flag } from "@/components/Media";
 import { sample } from "@/lib/content";
 import { gamePool } from "@/lib/explorer";
 import type { Level } from "@/lib/questions";
-import { countryName } from "@/lib/world";
+
 
 const rounds = (level: Level): MatchRound[] => {
   const per = level === "beginner" ? 3 : level === "intermediate" ? 4 : 5;
@@ -21,6 +22,7 @@ const rounds = (level: Level): MatchRound[] => {
 };
 
 export default function MatchFlags() {
+  const countryName = useCountryName();
   return (
     <GameShell title="Match the Flags" howTo={["Drag each flag onto its country's name.", "Or tap a flag, then tap the name.", "Three rounds — get them all right for three stars!"]}>
       {(level) => (

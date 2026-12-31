@@ -27,7 +27,7 @@ export const LANGUAGE_CODES: Record<string, string> = {
   Sikkimese: "sip", Tamil: "ta", Telugu: "te", Urdu: "ur",
 };
 
-const regionCode = (c: { id: string; iso2: string }) => (c.id === "cn-tw" ? "TW" : /^[A-Z]{2}$/.test(c.iso2) && c.iso2.toLowerCase() === c.id ? c.iso2 : null);
+const regionCode = (c: { id: string; iso2: string | null }) => (c.id === "cn-tw" ? "TW" : c.iso2 && /^[A-Z]{2}$/.test(c.iso2) && c.iso2.toLowerCase() === c.id ? c.iso2 : null);
 
 export function namesFor(lang: LocalLang): NamesPack {
   const regions = new Intl.DisplayNames([lang], { type: "region", fallback: "none" });

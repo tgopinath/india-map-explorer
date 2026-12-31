@@ -10,8 +10,10 @@ import { getDistricts, getState, districtsLabel } from "@/lib/content";
 import { DISTRICT_FILLS, useDistrictMap } from "@/lib/geo";
 import { actions, useProgress } from "@/lib/progress";
 import { speakLocal } from "@/lib/speech";
+import { useT } from "@/lib/useLang";
 
 export default function DistrictExplorer({ id }: { id: string }) {
+  const T = useT();
   const s = getState(id)!;
   const districts = getDistricts(id);
   const byId = useMemo(() => new Map(districts.map((d) => [d.id, d])), [districts]);
@@ -106,13 +108,13 @@ export default function DistrictExplorer({ id }: { id: string }) {
           <p className="text-sm text-ink-soft">Grey districts are still a mystery — tap them to reveal their names!</p>
           {tour && (
             <div className="flex items-center justify-center gap-3">
-              <Button tone="white" onClick={() => step(-1)} aria-label="Previous district">
+              <Button tone="white" onClick={() => step(-1)} aria-label={T("prevDistrict")}>
                 <ChevronLeft className="size-6" />
               </Button>
               <span className="min-w-32 text-center font-display text-lg font-bold">
                 {selected ? districts.findIndex((x) => x.id === selected) + 1 : 0} / {districts.length}
               </span>
-              <Button onClick={() => step(1)} aria-label="Next district">
+              <Button onClick={() => step(1)} aria-label={T("nextDistrict")}>
                 <ChevronRight className="size-6" />
               </Button>
             </div>
@@ -130,11 +132,11 @@ export default function DistrictExplorer({ id }: { id: string }) {
                     <TamilName text={d.ta?.name} className="font-display text-xl font-bold text-primary" />
                     {d.name !== d.lgdName && <p className="text-sm text-ink-soft">Also written: {d.lgdName}</p>}
                   </div>
-                  <button type="button" aria-label="Listen again"
+                  <button type="button" aria-label={T("listenAgain")}
                   data-no-announce title="Listen again" onClick={() => tell(d.id, true)} className="ms-auto grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white shadow-[0_3px_0_#2450bd]">
                     <Volume2 className="size-5" />
                   </button>
-                  <button type="button" aria-label="Close" onClick={() => setSelected(null)} className="grid size-9 shrink-0 place-items-center rounded-full bg-bg">
+                  <button type="button" aria-label={T("close")} onClick={() => setSelected(null)} className="grid size-9 shrink-0 place-items-center rounded-full bg-bg">
                     <X className="size-4" />
                   </button>
                 </div>
@@ -180,7 +182,7 @@ export default function DistrictExplorer({ id }: { id: string }) {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Find a district…"
-                aria-label="Search districts"
+                aria-label={T("searchDistricts")}
                 className="w-full rounded-2xl border-2 border-line bg-white py-2.5 ps-10 pe-3 text-lg outline-none focus:border-primary"
               />
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountryName } from "@/lib/useLang";
 import { useEffect, useState } from "react";
 import { CalendarDays, Check, Languages, Shirt, Utensils, Volume2 } from "lucide-react";
 import { Flag, Photo } from "@/components/Media";
@@ -7,7 +8,7 @@ import { Chip, PageHeader } from "@/components/ui";
 import { CLOTHING, FESTIVALS, FOODS, GREETINGS } from "@/lib/explorer";
 import { actions, useProgress } from "@/lib/progress";
 import { speak, speakNative } from "@/lib/speech";
-import { countryName } from "@/lib/world";
+
 
 type Tab = "food" | "clothing" | "festivals" | "greetings";
 const TABS: { id: Tab; label: string; icon: typeof Utensils }[] = [
@@ -18,6 +19,7 @@ const TABS: { id: Tab; label: string; icon: typeof Utensils }[] = [
 ];
 
 export default function CulturesPage() {
+  const countryName = useCountryName();
   const p = useProgress();
   const [tab, setTab] = useState<Tab>("food");
   const [flipped, setFlipped] = useState<string | null>(null);
@@ -197,6 +199,7 @@ function FlipCard({
   onFlip: () => void;
   back: React.ReactNode;
 }) {
+  const countryName = useCountryName();
   return (
     <button
       id={id}

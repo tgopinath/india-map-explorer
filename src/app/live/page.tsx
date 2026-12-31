@@ -101,11 +101,11 @@ export default function LivePage() {
     );
 
   const message =
-    problem === "none" ? lt(lang, "noRoom") : problem === "full" ? lt(lang, "roomFull") : problem === "started" ? lt(lang, "roomStarted") : problem === "expired" ? lt(lang, "noRoom") : problem === "offline" ? "Can't reach the quiz right now. Check the internet and try again." : null;
+    problem === "none" ? lt(lang, "noRoom") : problem === "full" ? lt(lang, "roomFull") : problem === "started" ? lt(lang, "roomStarted") : problem === "expired" ? lt(lang, "noRoom") : problem === "offline" ? lt(lang, "cantReach") : null;
 
   return (
     <div className="space-y-6">
-      <PageHeader back="/games" backLabel="All games" title={lt(lang, "liveQuiz")} subtitle="Play the same questions at the same time with your class or family. Fast right answers score more!" />
+      <PageHeader back="/games" backLabel={lt(lang, "allGames")} title={lt(lang, "liveQuiz")} subtitle={lt(lang, "liveIntro")} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card className="space-y-4" data-testid="join-card">
@@ -165,7 +165,7 @@ export default function LivePage() {
             </div>
           )}
           {message && <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 font-bold text-[#a8262b]" data-testid="join-problem">{message}</p>}
-          <p className="text-sm text-ink-soft">No sign-up, no names, no chat. Your explorer name is picked from a list.</p>
+          <p className="text-sm text-ink-soft">{lt(lang, "noSignup")}</p>
         </Card>
 
         <div className="grid gap-4">
@@ -174,8 +174,8 @@ export default function LivePage() {
               <Presentation className="size-8 text-primary" />
             </span>
             <span className="min-w-0">
-              <span className="block font-display text-xl font-extrabold">Host a live quiz</span>
-              <span className="text-ink-soft">For teachers and families: show the code on a big screen, 2–30 players</span>
+              <span className="block font-display text-xl font-extrabold">{lt(lang, "hostQuiz")}</span>
+              <span className="text-ink-soft">{lt(lang, "hostBlurb")}</span>
             </span>
           </Link>
           <Link href="/live/weekly" className="flex items-center gap-4 banner-gloss rounded-[var(--radius-card)] bg-secondary p-5 shadow-[var(--shadow-card)] transition hover:-translate-y-1">
@@ -184,7 +184,7 @@ export default function LivePage() {
             </span>
             <span className="min-w-0">
               <span className="block font-display text-xl font-extrabold">{lt(lang, "weeklyQuiz")}</span>
-              <span className="text-ink/80">10 world questions, the same for everyone this week. One try!</span>
+              <span className="text-ink/80">{lt(lang, "weeklyBlurb")}</span>
             </span>
           </Link>
         </div>

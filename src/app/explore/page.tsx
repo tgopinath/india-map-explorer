@@ -11,10 +11,12 @@ import { districtsLabel, getState, REGION_COLOURS, STATES, stateName } from "@/l
 import { STATE_FILLS, useIndiaMap, type RegionFeature } from "@/lib/geo";
 import { actions } from "@/lib/progress";
 import { speakLocal } from "@/lib/speech";
+import { useT } from "@/lib/useLang";
 import { stateCapitalLine, stateDistrictsLine, type Lang } from "@/lib/i18n";
 import { forIndianState } from "@/lib/explorer";
 
 export default function ExplorePage() {
+  const T = useT();
   const { features, error } = useIndiaMap();
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export default function ExplorePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a state or capital…"
-              aria-label="Search states"
+              aria-label={T("searchStates")}
               className="w-full rounded-2xl border-2 border-line bg-white py-3 ps-11 pe-4 text-lg outline-none focus:border-primary"
             />
             {matches.length > 0 && (
@@ -113,7 +115,7 @@ export default function ExplorePage() {
               focusId={selected}
               labelFor={(f) => getState(f.properties.id)!.name}
               nameFor={(f) => getState(f.properties.id)!.name}
-              ariaLabel="Map of India's states and Union Territories"
+              ariaLabel={T("indiaMapLabel")}
               maxHeight="78vh"
               overlay={
                 hover && hover !== selected ? (

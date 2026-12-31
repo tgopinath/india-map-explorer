@@ -70,7 +70,7 @@ export default function TodayPage() {
                   </p>
                 )}
               </div>
-              <Button onClick={say} aria-label="Read this out" className="px-4">
+              <Button onClick={say} aria-label={T("readThisOut")} className="px-4">
                 <Volume2 className="size-6" />
               </Button>
             </div>

@@ -10,7 +10,7 @@ import { Flag, Photo } from "@/components/Media";
 import { Loading } from "@/components/ui";
 import { STATE_FILLS, useIndiaMap, useWorldMap } from "@/lib/geo";
 import type { Lang } from "@/lib/i18n";
-import { livePrompt, liveOption } from "@/lib/live/liveText";
+import { livePrompt, liveOption, lt } from "@/lib/live/liveText";
 import type { McqQuestion } from "@/lib/live/quiz";
 
 const TILE = ["#356ae6", "#ff8b5c", "#36b37e", "#e5a100"];
@@ -129,7 +129,7 @@ export default function LiveQuestion({ q, index, total, lang, picked, reveal, lo
 
       <div className="min-w-0 [grid-area:vis]">
         {q.map === "none" ? (
-          q.image ? <Photo id={q.image} alt="Picture for this question" ratio="aspect-[16/9] lg:aspect-[4/3]" credit={reveal !== null} /> : null
+          q.image ? <Photo id={q.image} alt={lt(lang, "questionPicture")} ratio="aspect-[16/9] lg:aspect-[4/3]" credit={reveal !== null} /> : null
         ) : features ? (
           <div className="overflow-hidden rounded-[var(--radius-card)] bg-white p-1.5 shadow-[var(--shadow-card)] lg:p-2">
             <MapView
@@ -143,7 +143,7 @@ export default function LiveQuestion({ q, index, total, lang, picked, reveal, lo
               projection={isWorld ? "world" : "mercator"}
               tinyArea={isWorld ? 4 : undefined}
               focusId={null}
-              ariaLabel="Quiz map with one place glowing"
+              ariaLabel={lt(lang, "quizMapLabel")}
               maxHeight="clamp(170px, 30vh, 680px)"
             />
           </div>
