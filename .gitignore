@@ -43,3 +43,9 @@ next-env.d.ts
 /data-raw/*.7z
 !.env.example
 /data-raw/world/
+
+# firebase rules: merged copies and emulator logs (firebase/imx.rules is the source)
+/firebase/firestore.rules
+/firebase/firestore.live-backup.rules
+/firebase/test.rules
+*-debug.log

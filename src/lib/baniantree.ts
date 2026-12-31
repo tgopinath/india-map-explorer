@@ -16,6 +16,38 @@ interface BaniantreeSDK {
 }
 const sdk = () => (window as unknown as { Baniantree?: BaniantreeSDK }).Baniantree;
 
+// ---------- Global leaderboards (the weekly world quiz uses board "imx-world-weekly") ----------
+
+export interface BoardEntry {
+  rank: number;
+  uid: string;
+  name: string;
+  value: number;
+  mine: boolean;
+}
+export interface BoardSDK {
+  submitScore(board: string, value: number, opts?: { date?: string }): Promise<{ ok: boolean; online: boolean; best: boolean; reason?: string }>;
+  topScores(board: string, opts?: { period?: "all" | "week" | "day"; limit?: number; date?: string }): Promise<{
+    online: boolean;
+    entries?: BoardEntry[];
+    me?: { rank: number; value: number } | null;
+    note?: string | null;
+  }>;
+}
+/** The SDK's leaderboard calls, once its script has loaded (null if it never does, e.g. offline). */
+export async function boardSdk(waitMs = 6000): Promise<BoardSDK | null> {
+  const has = () => {
+    const s = sdk() as unknown as Partial<BoardSDK> | undefined;
+    return s && typeof s.submitScore === "function" && typeof s.topScores === "function" ? (s as BoardSDK) : null;
+  };
+  for (let t = 0; t < waitMs; t += 250) {
+    const s = has();
+    if (s) return s;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  return has();
+}
+
 export interface AccountSnapshot {
   v: 1;
   points: number;

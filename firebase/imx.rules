@@ -1,0 +1,152 @@
+    // ── KIDS MAP EXPLORER LIVE QUIZ (begin) — india-map-explorer live quiz rooms and weekly quiz, imx_ collections.
+    // Everyone signs in anonymously. No names, no free text, no chat: a player is two numbers that
+    // pick a kid-safe "Adjective Animal" name from a fixed list in the app.
+    //
+    // imx_rooms/{code}                     one live room, written by its host (code: 6 letters/digits, no 0/O/1/I)
+    // imx_rooms/{code}/players/{uid}       a player's seat; joining also bumps the room's n by one (same batch)
+    // imx_rooms/{code}/answers/{q}_{uid}   one answer per player per question, only while that question is open;
+    //                                      it carries the question's start time (qs) so speed can be scored later
+    // imx_weekly/{week}/attempts/{uid}     the one weekly world quiz attempt a player gets ("w" + Monday-based week number)
+    //
+    // Scores are never stored: every device works them out from the answers' server times, so nobody
+    // can change anybody's score. Rooms live three hours; after that anyone may delete them.
+
+    function imxSignedIn() { return request.auth != null; }
+    function imxRoomPath(code) { return /databases/$(database)/documents/imx_rooms/$(code); }
+    function imxRoom(code) { return get(imxRoomPath(code)).data; }
+    function imxPlayerPath(code, uid) { return /databases/$(database)/documents/imx_rooms/$(code)/players/$(uid); }
+    function imxRoomGone(code) { return !exists(imxRoomPath(code)) || imxRoom(code).expires < request.time; }
+    function imxIsHost(code) { return exists(imxRoomPath(code)) && imxRoom(code).host == request.auth.uid; }
+    function imxRoomKeys() {
+      return ['host', 'topic', 'count', 'secs', 'max', 'seed', 'state', 'q', 'qStart', 'n', 'created', 'expires', 'v'];
+    }
+
+    match /imx_rooms/{code} {
+      // Anyone signed in may open a room they know the code of; listing is only for tidying expired rooms.
+      allow get: if imxSignedIn();
+      allow list: if imxSignedIn() && resource.data.expires < request.time;
+
+      allow create: if imxSignedIn()
+        && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(imxRoomKeys())
+        && request.resource.data.keys().hasAll(imxRoomKeys())
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.topic in ['states', 'capitals', 'neighbours', 'world', 'landmarks', 'mixed']
+        && request.resource.data.count in [5, 10, 15, 20]
+        && request.resource.data.secs in [10, 15, 20, 30]
+        && request.resource.data.max is int && request.resource.data.max >= 2 && request.resource.data.max <= 30
+        && request.resource.data.seed is int && request.resource.data.seed >= 0 && request.resource.data.seed < 2147483648
+        && request.resource.data.state == 'lobby'
+        && request.resource.data.q == -1
+        && request.resource.data.qStart == null
+        && request.resource.data.n == 0
+        && request.resource.data.created == request.time
+        // the client's clock sets the expiry, so allow a few minutes either way of three hours
+        && request.resource.data.expires is timestamp
+        && request.resource.data.expires > request.time + duration.value(170, 'm')
+        && request.resource.data.expires < request.time + duration.value(190, 'm')
+        && request.resource.data.v == 1;
+
+      allow update: if imxSignedIn() && request.time < resource.data.expires
+        && (imxHostStep() || imxJoinStep());
+
+      // The host ends the room; after it expires anyone may tidy it away (players and answers first).
+      allow delete: if imxSignedIn()
+        && (resource.data.host == request.auth.uid || resource.data.expires < request.time);
+
+      // The host moves the room on: lobby -> question 0 -> reveal -> question 1 -> … -> reveal -> done.
+      // Each question opens now (qStart = server time) and closes exactly `secs` seconds later.
+      function imxHostStep() {
+        let old = resource.data;
+        let nxt = request.resource.data;
+        return old.host == request.auth.uid
+          && nxt.diff(old).affectedKeys().hasOnly(['state', 'q', 'qStart'])
+          && (
+            // open the next question (the first one needs at least two players)
+            (old.state in ['lobby', 'reveal'] && nxt.state == 'question'
+              && (old.state == 'reveal' || old.n >= 2)
+              && nxt.q == old.q + 1 && nxt.q < old.count
+              && nxt.qStart == request.time)
+            // close it (when time is up, or early when everyone has answered)
+            || (old.state == 'question' && nxt.state == 'reveal'
+              && nxt.q == old.q && nxt.qStart == old.qStart)
+            // finish (after any revealed question)
+            || (old.state == 'reveal' && nxt.state == 'done'
+              && nxt.q == old.q && nxt.qStart == old.qStart)
+          );
+      }
+
+      // Joining: the only other change anyone may make is n + 1, in the same batch that creates
+      // their own player doc, while the room is still in the lobby and has a free seat.
+      function imxJoinStep() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n'])
+          && request.resource.data.n == resource.data.n + 1
+          && request.resource.data.n <= resource.data.max
+          && resource.data.state == 'lobby'
+          && !exists(imxPlayerPath(code, request.auth.uid))
+          && existsAfter(imxPlayerPath(code, request.auth.uid));
+      }
+
+      match /players/{uid} {
+        allow read: if imxSignedIn();
+        allow create: if imxSignedIn() && request.auth.uid == uid
+          && imxRoom(code).state == 'lobby'
+          && request.time < imxRoom(code).expires
+          && imxRoom(code).n < imxRoom(code).max
+          && getAfter(imxRoomPath(code)).data.n == imxRoom(code).n + 1
+          && request.resource.data.keys().hasOnly(['a', 'b', 'joined'])
+          && request.resource.data.keys().hasAll(['a', 'b', 'joined'])
+          && request.resource.data.a is int && request.resource.data.a >= 0 && request.resource.data.a < 24
+          && request.resource.data.b is int && request.resource.data.b >= 0 && request.resource.data.b < 24
+          && request.resource.data.joined == request.time;
+        // Leave (yourself), remove a player (host), or tidy up an expired room (anyone).
+        allow delete: if imxSignedIn()
+          && (request.auth.uid == uid || imxRoomGone(code) || imxIsHost(code));
+      }
+
+      match /answers/{aid} {
+        // While a question is open a player sees only their own answer; the host sees all of them.
+        allow read: if imxSignedIn()
+          && (imxRoomGone(code) || imxRoom(code).state != 'question' || imxRoom(code).host == request.auth.uid
+            || resource.data.uid == request.auth.uid);
+        allow create: if imxSignedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'q', 'c', 'at', 'qs'])
+          && request.resource.data.keys().hasAll(['uid', 'q', 'c', 'at', 'qs'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.q is int
+          && aid == string(request.resource.data.q) + '_' + request.auth.uid
+          && request.resource.data.c is int && request.resource.data.c >= 0 && request.resource.data.c <= 3
+          && request.resource.data.at == request.time
+          && exists(imxPlayerPath(code, request.auth.uid))
+          && imxRoom(code).state == 'question'
+          && request.resource.data.q == imxRoom(code).q
+          && request.resource.data.qs == imxRoom(code).qStart
+          && request.time >= imxRoom(code).qStart
+          && request.time < imxRoom(code).qStart + duration.value(imxRoom(code).secs, 's');
+        allow delete: if imxSignedIn() && (imxRoomGone(code) || imxIsHost(code));
+      }
+    }
+
+    // Weekly world quiz: one attempt per player per week. Started when the first question shows
+    // (so leaving half way still uses it), finished once, within 20 minutes, with a score in range.
+    // The ranking itself is the Baniantree leaderboard "imx-world-weekly" (bt_scores).
+    match /imx_weekly/{week}/attempts/{uid} {
+      function imxWeekNow() { return int((int(request.time.toMillis() / 86400000) + 3) / 7); }
+      function imxWeekOk() { return week == 'w' + string(imxWeekNow()) || week == 'w' + string(imxWeekNow() - 1); }
+      allow get: if imxSignedIn() && request.auth.uid == uid;
+      allow create: if imxSignedIn() && request.auth.uid == uid && imxWeekOk()
+        && request.resource.data.keys().hasOnly(['started', 'done', 'score', 'correct'])
+        && request.resource.data.keys().hasAll(['started', 'done', 'score', 'correct'])
+        && request.resource.data.started == request.time
+        && request.resource.data.done == false
+        && request.resource.data.score == 0 && request.resource.data.correct == 0;
+      allow update: if imxSignedIn() && request.auth.uid == uid
+        && resource.data.done == false
+        && request.time < resource.data.started + duration.value(20, 'm')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'score', 'correct'])
+        && request.resource.data.done == true
+        && request.resource.data.correct is int && request.resource.data.correct >= 0 && request.resource.data.correct <= 10
+        && request.resource.data.score is int && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.correct * 1000;
+    }
+    // ── KIDS MAP EXPLORER LIVE QUIZ (end)

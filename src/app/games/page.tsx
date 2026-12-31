@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowRight, CalendarCheck, CheckCircle2, Globe2, Map as MapIcon, Puzzle, Trophy } from "lucide-react";
+import { ArrowRight, CalendarCheck, CheckCircle2, Globe2, Map as MapIcon, Puzzle, Trophy, Users } from "lucide-react";
 import { GameCards } from "@/components/games/GameCards";
 import { Card, PageHeader } from "@/components/ui";
 import { actions, useProgress, useToday } from "@/lib/progress";
@@ -64,6 +64,23 @@ export default function GamesHub() {
               Play <ArrowRight className="size-5" />
             </>
           )}
+        </span>
+      </Link>
+
+      <Link
+        href="/live"
+        data-testid="live-banner"
+        className="flex flex-wrap items-center gap-4 rounded-[2rem] bg-primary bg-[linear-gradient(135deg,#5584f2_0%,#356ae6_60%,#2f61dc_100%)] p-5 text-white shadow-[var(--shadow-card)] transition hover:-translate-y-1"
+      >
+        <span className="grid size-16 place-items-center rounded-2xl bg-white">
+          <Users className="size-9 text-primary" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-2xl font-extrabold">Live quiz with friends</span>
+          <span className="text-lg text-white/85">Join with a code, or host one for your class or family. Plus a weekly world quiz!</span>
+        </span>
+        <span className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 font-display text-lg font-bold text-primary">
+          Play <ArrowRight className="size-5" />
         </span>
       </Link>
 
