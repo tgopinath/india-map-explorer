@@ -4,8 +4,8 @@
 /* Scripts of the app's languages ("Map Script", after the Latin fonts in every font stack). Each face covers
    only its own script's letters (unicode-range), so the browser downloads a file only when text in that
    script is on screen: an English page loads none of them. A font already on the device is used first
-   (local()). Noto fonts, SIL Open Font License (public/fonts/OFL.txt). Japanese, Chinese and Cyrillic use
-   the device's own fonts. public/sw.js keeps every downloaded font for offline play. */
+   (local()). Noto fonts, SIL Open Font License (public/fonts/OFL.txt). Japanese, Chinese, Korean, Greek and
+   Cyrillic use the device's own fonts (CJK fonts would be several megabytes). public/sw.js keeps every downloaded font for offline play. */
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Bengali"), url("/fonts/noto-sans-bengali.woff2") format("woff2"); unicode-range: U+0980-09FF; }
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Devanagari"), url("/fonts/noto-sans-devanagari.woff2") format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF; }
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Gujarati"), url("/fonts/noto-sans-gujarati.woff2") format("woff2"); unicode-range: U+0A80-0AFF; }
@@ -18,6 +18,15 @@
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Naskh Arabic"), url("/fonts/noto-naskh-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 400; font-display: swap; src: local("Noto Sans Ol Chiki"), url("/fonts/noto-sans-ol-chiki-400.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
 @font-face { font-family: "Map Script"; font-style: normal; font-weight: 700 900; font-display: swap; src: local("Noto Sans Ol Chiki"), url("/fonts/noto-sans-ol-chiki-700.woff2") format("woff2"); unicode-range: U+1C50-1C7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Hebrew"), url("/fonts/noto-sans-hebrew.woff2") format("woff2"); unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Thai"), url("/fonts/noto-sans-thai.woff2") format("woff2"); unicode-range: U+0E01-0E5B; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Lao"), url("/fonts/noto-sans-lao.woff2") format("woff2"); unicode-range: U+0E80-0EFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Khmer"), url("/fonts/noto-sans-khmer.woff2") format("woff2"); unicode-range: U+1780-17FF, U+19E0-19FF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Myanmar"), url("/fonts/noto-sans-myanmar.woff2") format("woff2"); unicode-range: U+1000-109F, U+A9E0-A9FF, U+AA60-AA7F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Sinhala"), url("/fonts/noto-sans-sinhala.woff2") format("woff2"); unicode-range: U+0D80-0DFF; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Ethiopic"), url("/fonts/noto-sans-ethiopic.woff2") format("woff2"); unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Georgian"), url("/fonts/noto-sans-georgian.woff2") format("woff2"); unicode-range: U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F; }
+@font-face { font-family: "Map Script"; font-style: normal; font-weight: 100 900; font-display: swap; src: local("Noto Sans Armenian"), url("/fonts/noto-sans-armenian.woff2") format("woff2"); unicode-range: U+0530-058F, U+FB13-FB17; }
 
 @theme {
   --color-primary: #356ae6;

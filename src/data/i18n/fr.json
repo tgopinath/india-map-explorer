@@ -64,7 +64,41 @@
   "worldLanguages": "Langues du monde",
   "noLanguage": "Aucune langue ne correspond.",
   "machineNote": "Traduit par ordinateur. Un locuteur natif ne l'a pas encore vérifié.",
-  "didYouKnow": "Le savais-tu ?"
+  "didYouKnow": "Le savais-tu ?",
+  "allStates": "Tous les États",
+  "districtBorders": "Les lignes blanches sont les limites des districts.",
+  "districts": "Districts",
+  "officialLanguages": "Langues officielles",
+  "exploreDistricts": "Explore les districts",
+  "puzzle": "Puzzle",
+  "neighbours": "Voisins",
+  "noNeighbours": "Aucun voisin terrestre en Inde, seulement la mer !",
+  "famousPlaces": "Lieux célèbres",
+  "mapOf": "Carte : {name}",
+  "showLess": "Voir moins",
+  "showMoreN": "Voir {n} de plus",
+  "heroHello": "Salut ! Je suis Gaju. Prêt à explorer l’Inde et le monde ?",
+  "heroBack": "Te revoilà ! Où allons-nous aujourd’hui ?",
+  "heroText": "Voyage à travers l’Inde et le monde : découvre des lieux, des cultures et des plats, joue à des jeux et remplis ton passeport.",
+  "exploreTheWorld": "Explore le monde",
+  "globeLabel": "Globe qui tourne. Touche un pays pour le visiter",
+  "globeHelp": "Fais glisser pour tourner, pince ou utilise plus et moins pour zoomer, les flèches pour pivoter, Entrée pour choisir le pays au milieu.",
+  "goBack": "Retour",
+  "readTitle": "Lire : {title}",
+  "readThisOut": "Lis-le à voix haute",
+  "starsOf": "{n} étoiles sur {max}",
+  "mainNav": "Menu principal",
+  "searchStates": "Chercher un État",
+  "searchCountries": "Chercher un pays",
+  "searchDistricts": "Chercher un district",
+  "listenAgain": "Réécouter",
+  "prevDistrict": "District précédent",
+  "nextDistrict": "District suivant",
+  "indiaMapLabel": "Carte des États et territoires de l’Union de l’Inde",
+  "worldGlobeLabel": "Globe du monde",
+  "worldMapLabel": "Carte du monde avec les pays",
+  "countryGlobe": "Globe qui montre où se trouve {name}",
+  "readQuestion": "Lire la question"
  },
  "hello": "Bonjour ! Maintenant, je vais dire les noms en français.",
  "prompts": {
@@ -76,328 +110,165 @@
   "whereDistrict": "Où est {district} ? Touche-le sur la carte !"
  },
  "capitalLine": "{name}. Sa capitale est {capital}.",
- "districtsWord": [
-  "district",
-  "districts"
- ],
+ "districtsWord": ["district", "districts"],
  "places": {
-  "andhra-pradesh": {
-   "name": "Andhra Pradesh",
-   "capital": "Amaravati"
-  },
-  "arunachal-pradesh": {
-   "name": "Arunachal Pradesh",
-   "capital": "Itanagar"
-  },
-  "assam": {
-   "name": "Assam",
-   "capital": "Dispur"
-  },
-  "bihar": {
-   "name": "Bihar",
-   "capital": "Patna"
-  },
-  "chhattisgarh": {
-   "name": "Chhattisgarh",
-   "capital": "Raipur"
-  },
-  "goa": {
-   "name": "Goa",
-   "capital": "Panaji"
-  },
-  "gujarat": {
-   "name": "Gujarat",
-   "capital": "Gandhinagar"
-  },
-  "haryana": {
-   "name": "Haryana",
-   "capital": "Chandigarh"
-  },
-  "himachal-pradesh": {
-   "name": "Himachal Pradesh",
-   "capital": "Shimla, Dharamshala"
-  },
-  "jharkhand": {
-   "name": "Jharkhand",
-   "capital": "Ranchi"
-  },
-  "karnataka": {
-   "name": "Karnataka",
-   "capital": "Bengaluru"
-  },
-  "kerala": {
-   "name": "Kerala",
-   "capital": "Thiruvananthapuram"
-  },
-  "madhya-pradesh": {
-   "name": "Madhya Pradesh",
-   "capital": "Bhopal"
-  },
-  "maharashtra": {
-   "name": "Maharashtra",
-   "capital": "Mumbai, Nagpur"
-  },
-  "manipur": {
-   "name": "Manipur",
-   "capital": "Imphal"
-  },
-  "meghalaya": {
-   "name": "Meghalaya",
-   "capital": "Shillong"
-  },
-  "mizoram": {
-   "name": "Mizoram",
-   "capital": "Aizawl"
-  },
-  "nagaland": {
-   "name": "Nagaland",
-   "capital": "Kohima"
-  },
-  "odisha": {
-   "name": "Odisha",
-   "capital": "Bhubaneswar"
-  },
-  "punjab": {
-   "name": "Pendjab",
-   "capital": "Chandigarh"
-  },
-  "rajasthan": {
-   "name": "Rajasthan",
-   "capital": "Jaipur"
-  },
-  "sikkim": {
-   "name": "Sikkim",
-   "capital": "Gangtok"
-  },
-  "tamil-nadu": {
-   "name": "Tamil Nadu",
-   "capital": "Chennai"
-  },
-  "telangana": {
-   "name": "Telangana",
-   "capital": "Hyderabad"
-  },
-  "tripura": {
-   "name": "Tripura",
-   "capital": "Agartala"
-  },
-  "uttar-pradesh": {
-   "name": "Uttar Pradesh",
-   "capital": "Lucknow"
-  },
-  "uttarakhand": {
-   "name": "Uttarakhand",
-   "capital": "Dehradun, Gairsain"
-  },
-  "west-bengal": {
-   "name": "Bengale-Occidental",
-   "capital": "Kolkata"
-  },
-  "andaman-and-nicobar-islands": {
-   "name": "Îles Andaman-et-Nicobar",
-   "capital": "Sri Vijaya Puram"
-  },
-  "chandigarh": {
-   "name": "Chandigarh",
-   "capital": "Chandigarh"
-  },
-  "dadra-and-nagar-haveli-and-daman-and-diu": {
-   "name": "Dadra-et-Nagar-Haveli-et-Daman-et-Diu",
-   "capital": "Daman"
-  },
-  "delhi": {
-   "name": "Delhi",
-   "capital": "New Delhi"
-  },
-  "jammu-and-kashmir": {
-   "name": "Jammu-et-Cachemire",
-   "capital": "Srinagar, Jammu"
-  },
-  "ladakh": {
-   "name": "Ladakh",
-   "capital": "Leh"
-  },
-  "lakshadweep": {
-   "name": "Laquedives",
-   "capital": "Kavaratti"
-  },
-  "puducherry": {
-   "name": "Pondichéry",
-   "capital": "Pondichéry"
-  }
+  "andhra-pradesh": {"name": "Andhra Pradesh", "capital": "Amaravati"},
+  "arunachal-pradesh": {"name": "Arunachal Pradesh", "capital": "Itanagar"},
+  "assam": {"name": "Assam", "capital": "Dispur"},
+  "bihar": {"name": "Bihar", "capital": "Patna"},
+  "chhattisgarh": {"name": "Chhattisgarh", "capital": "Raipur"},
+  "goa": {"name": "Goa", "capital": "Panaji"},
+  "gujarat": {"name": "Gujarat", "capital": "Gandhinagar"},
+  "haryana": {"name": "Haryana", "capital": "Chandigarh"},
+  "himachal-pradesh": {"name": "Himachal Pradesh", "capital": "Shimla, Dharamshala"},
+  "jharkhand": {"name": "Jharkhand", "capital": "Ranchi"},
+  "karnataka": {"name": "Karnataka", "capital": "Bengaluru"},
+  "kerala": {"name": "Kerala", "capital": "Thiruvananthapuram"},
+  "madhya-pradesh": {"name": "Madhya Pradesh", "capital": "Bhopal"},
+  "maharashtra": {"name": "Maharashtra", "capital": "Mumbai, Nagpur"},
+  "manipur": {"name": "Manipur", "capital": "Imphal"},
+  "meghalaya": {"name": "Meghalaya", "capital": "Shillong"},
+  "mizoram": {"name": "Mizoram", "capital": "Aizawl"},
+  "nagaland": {"name": "Nagaland", "capital": "Kohima"},
+  "odisha": {"name": "Odisha", "capital": "Bhubaneswar"},
+  "punjab": {"name": "Pendjab", "capital": "Chandigarh"},
+  "rajasthan": {"name": "Rajasthan", "capital": "Jaipur"},
+  "sikkim": {"name": "Sikkim", "capital": "Gangtok"},
+  "tamil-nadu": {"name": "Tamil Nadu", "capital": "Chennai"},
+  "telangana": {"name": "Telangana", "capital": "Hyderabad"},
+  "tripura": {"name": "Tripura", "capital": "Agartala"},
+  "uttar-pradesh": {"name": "Uttar Pradesh", "capital": "Lucknow"},
+  "uttarakhand": {"name": "Uttarakhand", "capital": "Dehradun, Gairsain"},
+  "west-bengal": {"name": "Bengale-Occidental", "capital": "Kolkata"},
+  "andaman-and-nicobar-islands": {"name": "Îles Andaman-et-Nicobar", "capital": "Sri Vijaya Puram"},
+  "chandigarh": {"name": "Chandigarh", "capital": "Chandigarh"},
+  "dadra-and-nagar-haveli-and-daman-and-diu": {"name": "Dadra-et-Nagar-Haveli-et-Daman-et-Diu", "capital": "Daman"},
+  "delhi": {"name": "Delhi", "capital": "New Delhi"},
+  "jammu-and-kashmir": {"name": "Jammu-et-Cachemire", "capital": "Srinagar, Jammu"},
+  "ladakh": {"name": "Ladakh", "capital": "Leh"},
+  "lakshadweep": {"name": "Laquedives", "capital": "Kavaratti"},
+  "puducherry": {"name": "Pondichéry", "capital": "Pondichéry"}
  },
  "facts": {
-  "andhra-pradesh": [
-   "C'est l'État indien qui a la deuxième plus longue côte, le long du golfe du Bengale.",
-   "Les fleuves Krishna et Godavari y forment des deltas fertiles, parfaits pour cultiver le riz."
-  ],
-  "arunachal-pradesh": [
-   "Son nom veut dire « pays des montagnes éclairées par l'aube » : c'est ici que le soleil se lève en premier en Inde.",
-   "C'est le plus grand État du Nord-Est de l'Inde par sa surface."
-  ],
-  "assam": [
-   "Kaziranga abrite la plupart des rhinocéros unicornes du monde.",
-   "L'Assam produit une très grande partie du thé de l'Inde."
-  ],
-  "bihar": [
-   "Le Bouddha a atteint l'Éveil sous un arbre de la Bodhi, à Bodh-Gaya.",
-   "Nalanda était l'une des plus anciennes universités du monde."
-  ],
-  "chhattisgarh": [
-   "On appelle souvent les chutes de Chitrakote le « Niagara de l'Inde ».",
-   "Environ deux cinquièmes de l'État sont couverts de forêts."
-  ],
-  "goa": [
-   "Goa est le plus petit État de l'Inde par sa surface.",
-   "Dudhsagar veut dire « mer de lait », car les chutes sont blanches et pleines de mousse."
-  ],
-  "gujarat": [
-   "La forêt de Gir est le seul endroit où le lion d'Asie vit encore à l'état sauvage.",
-   "Le Gujarat a la plus longue côte de tous les États indiens."
-  ],
-  "haryana": [
-   "L'Haryana partage sa capitale, Chandigarh, avec le Pendjab.",
-   "Il entoure Delhi de trois côtés."
-  ],
-  "himachal-pradesh": [
-   "Himachal veut dire « pays de la neige ».",
-   "Le petit train Kalka–Shimla est un chemin de fer classé au patrimoine mondial de l'UNESCO."
-  ],
-  "jharkhand": [
-   "Jharkhand veut dire « pays des forêts ».",
-   "Il possède une grande partie du charbon et du minerai de fer de l'Inde."
-  ],
-  "karnataka": [
-   "Les ruines de Hampi, ancienne capitale de l'Empire de Vijayanagara, sont un site de l'UNESCO.",
-   "Le Karnataka produit la plus grande partie du café de l'Inde."
-  ],
-  "kerala": [
-   "On appelle le Kerala « le pays de Dieu ».",
-   "La mousson arrive en général d'abord au Kerala sur le continent indien."
-  ],
-  "madhya-pradesh": [
-   "On l'appelle le « cœur de l'Inde » car il est juste au milieu du pays.",
-   "Le Madhya Pradesh a plus de tigres que tous les autres États."
-  ],
-  "maharashtra": [
-   "Mumbai accueille le cinéma en hindi, qu'on appelle souvent Bollywood.",
-   "Les grottes d'Ajanta ont des peintures de plus de 1 500 ans."
-  ],
-  "manipur": [
-   "Keibul Lamjao, sur le lac Loktak, est le seul parc national flottant du monde.",
-   "Le polo moderne vient d'un jeu pratiqué au Manipur."
-  ],
-  "meghalaya": [
-   "Meghalaya veut dire « demeure des nuages ».",
-   "Mawsynram et Cherrapunji sont parmi les endroits les plus pluvieux de la Terre."
-  ],
-  "mizoram": [
-   "Le Mizoram est presque entièrement couvert de collines et de forêts de bambous.",
-   "Il a l'un des plus forts taux d'alphabétisation de l'Inde."
-  ],
-  "nagaland": [
-   "Le festival du Calao a lieu chaque mois de décembre.",
-   "Au Nagaland vivent de nombreuses tribus nagas, chacune avec sa langue et ses habits."
-  ],
-  "odisha": [
-   "Le temple du Soleil de Konark a la forme d'un immense char en pierre.",
-   "Chilika est la plus grande lagune d'eau saumâtre d'Asie."
-  ],
-  "punjab": [
-   "Pendjab veut dire « pays des cinq rivières ».",
-   "On appelle souvent le Pendjab le « grenier de l'Inde » grâce à son blé."
-  ],
-  "rajasthan": [
-   "Le Rajasthan est le plus grand État de l'Inde par sa surface.",
-   "Jaipur est surnommée la « Ville rose »."
-  ],
-  "sikkim": [
-   "Le Kangchenjunga, troisième plus haute montagne du monde, se trouve à sa frontière.",
-   "Le Sikkim est devenu le premier État de l'Inde avec une agriculture entièrement bio."
-  ],
-  "tamil-nadu": [
-   "Le tamoul est l'une des plus anciennes langues encore parlées au monde.",
-   "Kanniyakumari est à la pointe sud du continent indien, là où trois mers se rencontrent."
-  ],
-  "telangana": [
-   "Le Telangana est devenu le plus jeune État de l'Inde en 2014.",
-   "Le temple de Ramappa est classé au patrimoine mondial de l'UNESCO."
-  ],
-  "tripura": [
-   "Neermahal est un palais construit au milieu d'un lac.",
-   "Le Tripura est entouré par le Bangladesh de trois côtés."
-  ],
-  "uttar-pradesh": [
-   "L'Uttar Pradesh a plus d'habitants que tous les autres États indiens.",
-   "Le Gange et la Yamuna se rejoignent à Prayagraj."
-  ],
-  "uttarakhand": [
-   "Le Gange prend sa source ici, au glacier de Gangotri.",
-   "Jim Corbett est le plus ancien parc national de l'Inde."
-  ],
-  "west-bengal": [
-   "Les Sundarbans sont la plus grande mangrove du monde et la maison des tigres du Bengale.",
-   "Le thé de Darjeeling est célèbre dans le monde entier."
-  ],
-  "andaman-and-nicobar-islands": [
-   "Les îles s'étendent sur environ 800 km dans le golfe du Bengale.",
-   "L'île Barren a le seul volcan actif de l'Inde."
-  ],
-  "chandigarh": [
-   "Chandigarh est une ville planifiée, dessinée par l'architecte Le Corbusier.",
-   "C'est la capitale du Pendjab et aussi de l'Haryana."
-  ],
-  "dadra-and-nagar-haveli-and-daman-and-diu": [
-   "Deux territoires de l'Union se sont réunis en 2020 pour former celui-ci.",
-   "Ses morceaux sont séparés : Diu est une île loin de Daman."
-  ],
-  "delhi": [
-   "New Delhi est la capitale de l'Inde.",
-   "Le Qutub Minar est l'un des plus hauts minarets en briques du monde."
-  ],
-  "jammu-and-kashmir": [
-   "Des barques shikaras et des maisons flottantes voguent sur le lac Dal, à Srinagar.",
-   "Sa capitale change entre Srinagar et Jammu selon les saisons."
-  ],
-  "ladakh": [
-   "Le Ladakh est un désert froid, tout en haut de l'Himalaya.",
-   "C'est le plus grand territoire de l'Union de l'Inde par sa surface."
-  ],
-  "lakshadweep": [
-   "Les Laquedives sont le plus petit territoire de l'Union de l'Inde.",
-   "Ses îles sont faites de récifs de corail."
-  ],
-  "puducherry": [
-   "Il a quatre parties séparées : Pondichéry, Karikal, Mahé et Yanaon.",
-   "C'était une colonie française, alors certaines rues ont encore des noms français."
-  ]
+  "andhra-pradesh": ["C'est l'État indien qui a la deuxième plus longue côte, le long du golfe du Bengale.", "Les fleuves Krishna et Godavari y forment des deltas fertiles, parfaits pour cultiver le riz."],
+  "arunachal-pradesh": ["Son nom veut dire « pays des montagnes éclairées par l'aube » : c'est ici que le soleil se lève en premier en Inde.", "C'est le plus grand État du Nord-Est de l'Inde par sa surface."],
+  "assam": ["Kaziranga abrite la plupart des rhinocéros unicornes du monde.", "L'Assam produit une très grande partie du thé de l'Inde."],
+  "bihar": ["Le Bouddha a atteint l'Éveil sous un arbre de la Bodhi, à Bodh-Gaya.", "Nalanda était l'une des plus anciennes universités du monde."],
+  "chhattisgarh": ["On appelle souvent les chutes de Chitrakote le « Niagara de l'Inde ».", "Environ deux cinquièmes de l'État sont couverts de forêts."],
+  "goa": ["Goa est le plus petit État de l'Inde par sa surface.", "Dudhsagar veut dire « mer de lait », car les chutes sont blanches et pleines de mousse."],
+  "gujarat": ["La forêt de Gir est le seul endroit où le lion d'Asie vit encore à l'état sauvage.", "Le Gujarat a la plus longue côte de tous les États indiens."],
+  "haryana": ["L'Haryana partage sa capitale, Chandigarh, avec le Pendjab.", "Il entoure Delhi de trois côtés."],
+  "himachal-pradesh": ["Himachal veut dire « pays de la neige ».", "Le petit train Kalka–Shimla est un chemin de fer classé au patrimoine mondial de l'UNESCO."],
+  "jharkhand": ["Jharkhand veut dire « pays des forêts ».", "Il possède une grande partie du charbon et du minerai de fer de l'Inde."],
+  "karnataka": ["Les ruines de Hampi, ancienne capitale de l'Empire de Vijayanagara, sont un site de l'UNESCO.", "Le Karnataka produit la plus grande partie du café de l'Inde."],
+  "kerala": ["On appelle le Kerala « le pays de Dieu ».", "La mousson arrive en général d'abord au Kerala sur le continent indien."],
+  "madhya-pradesh": ["On l'appelle le « cœur de l'Inde » car il est juste au milieu du pays.", "Le Madhya Pradesh a plus de tigres que tous les autres États."],
+  "maharashtra": ["Mumbai accueille le cinéma en hindi, qu'on appelle souvent Bollywood.", "Les grottes d'Ajanta ont des peintures de plus de 1 500 ans."],
+  "manipur": ["Keibul Lamjao, sur le lac Loktak, est le seul parc national flottant du monde.", "Le polo moderne vient d'un jeu pratiqué au Manipur."],
+  "meghalaya": ["Meghalaya veut dire « demeure des nuages ».", "Mawsynram et Cherrapunji sont parmi les endroits les plus pluvieux de la Terre."],
+  "mizoram": ["Le Mizoram est presque entièrement couvert de collines et de forêts de bambous.", "Il a l'un des plus forts taux d'alphabétisation de l'Inde."],
+  "nagaland": ["Le festival du Calao a lieu chaque mois de décembre.", "Au Nagaland vivent de nombreuses tribus nagas, chacune avec sa langue et ses habits."],
+  "odisha": ["Le temple du Soleil de Konark a la forme d'un immense char en pierre.", "Chilika est la plus grande lagune d'eau saumâtre d'Asie."],
+  "punjab": ["Pendjab veut dire « pays des cinq rivières ».", "On appelle souvent le Pendjab le « grenier de l'Inde » grâce à son blé."],
+  "rajasthan": ["Le Rajasthan est le plus grand État de l'Inde par sa surface.", "Jaipur est surnommée la « Ville rose »."],
+  "sikkim": ["Le Kangchenjunga, troisième plus haute montagne du monde, se trouve à sa frontière.", "Le Sikkim est devenu le premier État de l'Inde avec une agriculture entièrement bio."],
+  "tamil-nadu": ["Le tamoul est l'une des plus anciennes langues encore parlées au monde.", "Kanniyakumari est à la pointe sud du continent indien, là où trois mers se rencontrent."],
+  "telangana": ["Le Telangana est devenu le plus jeune État de l'Inde en 2014.", "Le temple de Ramappa est classé au patrimoine mondial de l'UNESCO."],
+  "tripura": ["Neermahal est un palais construit au milieu d'un lac.", "Le Tripura est entouré par le Bangladesh de trois côtés."],
+  "uttar-pradesh": ["L'Uttar Pradesh a plus d'habitants que tous les autres États indiens.", "Le Gange et la Yamuna se rejoignent à Prayagraj."],
+  "uttarakhand": ["Le Gange prend sa source ici, au glacier de Gangotri.", "Jim Corbett est le plus ancien parc national de l'Inde."],
+  "west-bengal": ["Les Sundarbans sont la plus grande mangrove du monde et la maison des tigres du Bengale.", "Le thé de Darjeeling est célèbre dans le monde entier."],
+  "andaman-and-nicobar-islands": ["Les îles s'étendent sur environ 800 km dans le golfe du Bengale.", "L'île Barren a le seul volcan actif de l'Inde."],
+  "chandigarh": ["Chandigarh est une ville planifiée, dessinée par l'architecte Le Corbusier.", "C'est la capitale du Pendjab et aussi de l'Haryana."],
+  "dadra-and-nagar-haveli-and-daman-and-diu": ["Deux territoires de l'Union se sont réunis en 2020 pour former celui-ci.", "Ses morceaux sont séparés : Diu est une île loin de Daman."],
+  "delhi": ["New Delhi est la capitale de l'Inde.", "Le Qutub Minar est l'un des plus hauts minarets en briques du monde."],
+  "jammu-and-kashmir": ["Des barques shikaras et des maisons flottantes voguent sur le lac Dal, à Srinagar.", "Sa capitale change entre Srinagar et Jammu selon les saisons."],
+  "ladakh": ["Le Ladakh est un désert froid, tout en haut de l'Himalaya.", "C'est le plus grand territoire de l'Union de l'Inde par sa surface."],
+  "lakshadweep": ["Les Laquedives sont le plus petit territoire de l'Union de l'Inde.", "Ses îles sont faites de récifs de corail."],
+  "puducherry": ["Il a quatre parties séparées : Pondichéry, Karikal, Mahé et Yanaon.", "C'était une colonie française, alors certaines rues ont encore des noms français."]
  },
  "terms": {
   "state": "État",
   "ut": "Territoire de l'Union",
-  "regions": {
-   "North": "Nord",
-   "South": "Sud",
-   "East": "Est",
-   "West": "Ouest",
-   "North-East": "Nord-Est",
-   "Central": "Centre",
-   "Islands": "Îles"
-  }
+  "regions": {"North": "Nord", "South": "Sud", "East": "Est", "West": "Ouest", "North-East": "Nord-Est", "Central": "Centre", "Islands": "Îles"}
  },
  "widget": {
   "description": "Chaque jour, un nouvel État ou territoire de l'Union de l'Inde, avec sa carte et une info amusante. Marche sans Internet.",
   "map": "Carte de l'Inde avec le lieu du jour colorié"
  },
- "sameAsEnglish": [
-  "points",
-  "tabPuzzles",
-  "tabQuiz",
-  "pause",
-  "pagesCount",
-  "tabDistricts",
-  "shortCultures",
-  "districtsWord.0",
-  "districtsWord.1"
- ]
+ "live": {
+  "liveQuiz": "Quiz en direct",
+  "joinQuiz": "Rejoindre un quiz",
+  "roomCode": "Code de la salle",
+  "pickName": "Choisis ton nom d'explorateur",
+  "join": "Rejoindre",
+  "waitingHost": "On attend que l'animateur commence…",
+  "explorers": "Explorateurs : {n}",
+  "locked": "Réponse enregistrée !",
+  "timesUp": "Temps écoulé !",
+  "plusPoints": "+{n} pts",
+  "notThisTime": "Pas cette fois",
+  "scoreboard": "Tableau des scores",
+  "finalResults": "Résultats finaux",
+  "yourPlace": "Ta place : {n}",
+  "roomFull": "Cette salle est pleine.",
+  "roomStarted": "Ce quiz a déjà commencé.",
+  "noRoom": "Aucune salle n'a ce code.",
+  "weeklyQuiz": "Quiz mondial de la semaine",
+  "weeklyDone": "Tu as déjà joué cette semaine. Nouvelles questions lundi !",
+  "start": "Commencer",
+  "weeklyTop": "Meilleurs explorateurs de la semaine",
+  "otherNames": "Autres noms",
+  "countryGlow": "Quel pays brille ?",
+  "worldCapital": "Quelle est la capitale de {country} ?",
+  "landmark": "Dans quel pays se trouve ce lieu ?",
+  "liveIntro": "Réponds aux mêmes questions en même temps que ta classe ou ta famille. Les bonnes réponses rapides rapportent plus de points !",
+  "noSignup": "Pas d’inscription, pas de noms, pas de chat. Ton nom d’explorateur est choisi dans une liste.",
+  "hostQuiz": "Animer un quiz en direct",
+  "hostBlurb": "Pour les enseignants et les familles : affiche le code sur un grand écran, de 2 à 30 joueurs",
+  "hostIntro": "Tout le monde reçoit les mêmes questions en même temps, chacun dans sa langue. Affiche cet écran sur un projecteur ou partage le code.",
+  "topic": "Thème",
+  "questions": "Questions",
+  "secondsPerQ": "Secondes par question",
+  "playingToo": "Je joue aussi",
+  "makeRoom": "Créer la salle",
+  "roomsClose": "Les salles ferment après 3 heures. Les joueurs entrent avec un code et choisissent un nom d’explorateur dans une liste : pas d’inscription, pas de noms à taper, pas de chat.",
+  "cantReach": "Impossible de joindre le quiz pour l’instant. Vérifie Internet et réessaie.",
+  "leaveRoom": "Quitter la salle",
+  "allGames": "Tous les jeux",
+  "openingRoom": "Ouverture de la salle…",
+  "youLeft": "Tu as quitté cette salle.",
+  "joinAt": "Rejoins sur {url} avec le code",
+  "lobbyInfo": "{count} questions · {secs} s chacune",
+  "waitingJoin": "On attend que les explorateurs arrivent…",
+  "removePlayer": "Retirer {name}",
+  "needsPlayers": "Il faut {n} joueurs",
+  "startQuiz": "Lancer le quiz",
+  "closeRoom": "Fermer la salle",
+  "leave": "Quitter",
+  "endRoom": "Terminer et supprimer la salle",
+  "answeredCount": "{a} / {n} ont répondu",
+  "showAnswer": "Montrer la réponse maintenant",
+  "seePodium": "Voir le podium",
+  "nextQuestion": "Question suivante",
+  "topicStates": "États de l’Inde",
+  "topicStatesBlurb": "Quel État brille ?",
+  "topicCapitals": "Capitales des États",
+  "topicCapitalsBlurb": "Les capitales des États de l’Inde",
+  "topicNeighbours": "Voisins",
+  "topicNeighboursBlurb": "Quels États se touchent ?",
+  "topicWorld": "Monde",
+  "topicWorldBlurb": "Pays et capitales",
+  "topicLandmarks": "Monuments",
+  "topicLandmarksBlurb": "Dans quel pays se trouve ce lieu ?",
+  "topicMixed": "Un peu de tout",
+  "topicMixedBlurb": "L’Inde et le monde",
+  "weeklyBlurb": "10 questions sur le monde, les mêmes pour tout le monde cette semaine. Un seul essai !",
+  "boardOffline": "Le classement n’est pas disponible pour le moment.",
+  "unfinished": "L’essai de cette semaine a été commencé mais pas terminé.",
+  "answerFast": "Réponds vite : une bonne réponse vaut 500 points, plus jusqu’à 500 de plus pour la rapidité.",
+  "questionPicture": "Image de cette question",
+  "quizMapLabel": "Carte du quiz avec un lieu qui brille"
+ },
+ "sameAsEnglish": ["points", "tabPuzzles", "tabQuiz", "pause", "pagesCount", "tabDistricts", "shortCultures", "districtsWord.0", "districtsWord.1", "puzzle", "districts", "live.questions"]
 }

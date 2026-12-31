@@ -1,0 +1,17 @@
+{
+ "countries": {
+  "ba": "Bosnia and Herzegovina",
+  "kp": "Hilagang Korea",
+  "sz": "Swaziland",
+  "mo": "Macau SAR China",
+  "ph": "Pilipinas",
+  "kr": "Timog Korea",
+  "ss": "Timog Sudan",
+  "lc": "Saint Lucia",
+  "mf": "Saint Martin",
+  "us": "Estados Unidos"
+ },
+ "languages": {
+  "English": "Ingles"
+ }
+}

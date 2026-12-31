@@ -27,7 +27,9 @@ export const DEFAULT_OUT = path.join(ROOT, "build/widget-data");
 export const DATA_FILE = "src/main/assets/place_of_day.json";
 export const GOLDEN_FILE = "src/test/resources/place_of_day_golden.json";
 /** Android resource folder for a language's widget name and description (values-ta, values-b+brx, ...). */
-export const resFolder = (l: Lang) => (l === "en" ? "values" : l === "id" ? "values-in" : l === "zh" ? "values-b+zh+Hans" : l.length === 3 ? `values-b+${l}` : `values-${l}`);
+// Android still matches Indonesian and Hebrew by their old codes (in, iw).
+export const resFolder = (l: Lang) =>
+  l === "en" ? "values" : l === "id" ? "values-in" : l === "he" ? "values-iw" : l === "zh" ? "values-b+zh+Hans" : l === "zh-Hant" ? "values-b+zh+Hant" : l.length === 3 ? `values-b+${l}` : `values-${l}`;
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "\\'").replace(/"/g, '\\"');
 /** res/<folder>/widget_strings.xml for every language: the widget's name in the picker, its description and the map's label. */
 export function widgetStringsXml(l: Lang) {

@@ -1,4 +1,4 @@
-// App languages: English, the 22 scheduled languages of India and nine world languages. Used for the
+// App languages: English, the 22 scheduled languages of India and 49 world languages (72 in all). Used for the
 // app's menus and buttons, state and capital names, the India quiz questions, the state facts shown
 // to children and the Android widget's text.
 //
@@ -12,11 +12,16 @@
 // Pure data + helpers (no React), so scripts/validate.ts and the tests can check every string.
 
 import statesJson from "@/data/states.json";
+import { LIVE_EN, type LiveKey } from "./live/liveKeys";
 
 export const INDIAN_LANGS = [
   "as", "bn", "brx", "doi", "gu", "hi", "kn", "ks", "kok", "mai", "ml", "mni", "mr", "ne", "or", "pa", "sa", "sat", "sd", "ta", "te", "ur",
 ] as const;
-export const WORLD_LANGS = ["es", "fr", "ar", "pt", "id", "ja", "de", "ru", "zh"] as const;
+export const WORLD_LANGS = [
+  "es", "fr", "ar", "pt", "id", "ja", "de", "ru", "zh",
+  "it", "nl", "pl", "uk", "ro", "el", "cs", "sv", "nb", "da", "fi", "hu", "he", "fa", "ps", "tr", "th", "lo", "km", "my",
+  "vi", "ms", "fil", "ko", "zh-Hant", "mn", "kk", "uz", "az", "ka", "hy", "am", "sw", "ha", "yo", "ig", "zu", "af", "so", "si",
+] as const;
 /** Every app language. English first, then the languages of India, then world languages. */
 export const LANGS = ["en", ...INDIAN_LANGS, ...WORLD_LANGS] as const;
 export type Lang = (typeof LANGS)[number];
@@ -24,7 +29,8 @@ export type LocalLang = Exclude<Lang, "en">;
 
 /** Letters of each writing system (validate and the tests check that strings use the right one). */
 export const SCRIPTS = {
-  latin: /[A-Za-zÀ-ɏḀ-ỿ]/,
+  // Latin with its extensions and IPA letters (Azerbaijani ə, Hausa ɓ ɗ, Uzbek ʻ).
+  latin: /[A-Za-zÀ-ʯʰ-˿Ḁ-ỿ]/,
   bengali: /[ঀ-৿]/,
   devanagari: /[ऀ-ॿ꣠-ꣿ]/,
   gujarati: /[઀-૿]/,
@@ -40,6 +46,17 @@ export const SCRIPTS = {
   // Japanese: kana and kanji; Chinese: Han only.
   japanese: /[぀-ゟ゠-ヿ一-鿿々ー]/,
   han: /[一-鿿]/,
+  greek: /[Ͱ-Ͽἀ-῿]/,
+  hebrew: /[֐-׿יִ-ﭏ]/,
+  thai: /[฀-๿]/,
+  lao: /[຀-໿]/,
+  khmer: /[ក-៿᧠-᧿]/,
+  myanmar: /[က-႟ꧠ-꧿ꩠ-ꩿ]/,
+  hangul: /[가-힯ᄀ-ᇿ㄰-㆏]/,
+  georgian: /[Ⴀ-ჿᲐ-Ჿⴀ-⴯]/,
+  armenian: /[԰-֏ﬓ-ﬗ]/,
+  ethiopic: /[ሀ-፿ⶀ-⷟ꬁ-꬯]/,
+  sinhala: /[඀-෿]/,
 } as const;
 export type Script = keyof typeof SCRIPTS;
 
@@ -93,6 +110,46 @@ export const LANG_INFO: Record<Lang, LangInfo> = {
   de: { native: "Deutsch", english: "German", short: "DE", voice: "de-DE", dir: "ltr", group: "world", script: "latin", reviewed: false },
   ru: { native: "Русский", english: "Russian", short: "РУ", voice: "ru-RU", dir: "ltr", group: "world", script: "cyrillic", reviewed: false },
   zh: { native: "简体中文", english: "Chinese (Simplified)", short: "中", voice: "zh-CN", dir: "ltr", group: "world", script: "han", also: "mandarin putonghua", reviewed: false },
+  it: { native: "Italiano", english: "Italian", short: "IT", voice: "it-IT", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  nl: { native: "Nederlands", english: "Dutch", short: "NL", voice: "nl-NL", dir: "ltr", group: "world", script: "latin", also: "flemish vlaams", reviewed: false },
+  pl: { native: "Polski", english: "Polish", short: "PL", voice: "pl-PL", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  uk: { native: "Українська", english: "Ukrainian", short: "УК", voice: "uk-UA", dir: "ltr", group: "world", script: "cyrillic", reviewed: false },
+  ro: { native: "Română", english: "Romanian", short: "RO", voice: "ro-RO", dir: "ltr", group: "world", script: "latin", also: "moldovan", reviewed: false },
+  el: { native: "Ελληνικά", english: "Greek", short: "ΕΛ", voice: "el-GR", dir: "ltr", group: "world", script: "greek", also: "ellinika", reviewed: false },
+  cs: { native: "Čeština", english: "Czech", short: "CS", voice: "cs-CZ", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  sv: { native: "Svenska", english: "Swedish", short: "SV", voice: "sv-SE", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  nb: { native: "Norsk bokmål", english: "Norwegian", short: "NO", voice: "nb-NO", dir: "ltr", group: "world", script: "latin", also: "bokmal no", reviewed: false },
+  da: { native: "Dansk", english: "Danish", short: "DA", voice: "da-DK", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  fi: { native: "Suomi", english: "Finnish", short: "FI", voice: "fi-FI", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  hu: { native: "Magyar", english: "Hungarian", short: "HU", voice: "hu-HU", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  he: { native: "עברית", english: "Hebrew", short: "ע", voice: "he-IL", dir: "rtl", group: "world", script: "hebrew", also: "ivrit", reviewed: false },
+  fa: { native: "فارسی", english: "Persian", short: "فا", voice: "fa-IR", dir: "rtl", group: "world", script: "arabic", also: "farsi dari", reviewed: false },
+  ps: { native: "پښتو", english: "Pashto", short: "پښ", voice: "ps-AF", dir: "rtl", group: "world", script: "arabic", also: "pushto pakhto", reviewed: false },
+  tr: { native: "Türkçe", english: "Turkish", short: "TR", voice: "tr-TR", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  th: { native: "ไทย", english: "Thai", short: "ไท", voice: "th-TH", dir: "ltr", group: "world", script: "thai", reviewed: false },
+  lo: { native: "ລາວ", english: "Lao", short: "ລາ", voice: "lo-LA", dir: "ltr", group: "world", script: "lao", also: "laotian", reviewed: false },
+  km: { native: "ខ្មែរ", english: "Khmer", short: "ខ្មែ", voice: "km-KH", dir: "ltr", group: "world", script: "khmer", also: "cambodian", reviewed: false },
+  my: { native: "မြန်မာ", english: "Burmese", short: "မြ", voice: "my-MM", dir: "ltr", group: "world", script: "myanmar", also: "myanmar", reviewed: false },
+  vi: { native: "Tiếng Việt", english: "Vietnamese", short: "VI", voice: "vi-VN", dir: "ltr", group: "world", script: "latin", also: "tieng viet", reviewed: false },
+  ms: { native: "Bahasa Melayu", english: "Malay", short: "MS", voice: "ms-MY", dir: "ltr", group: "world", script: "latin", also: "malaysian melayu", reviewed: false },
+  fil: { native: "Filipino", english: "Filipino", short: "FIL", voice: "fil-PH", dir: "ltr", group: "world", script: "latin", also: "tagalog pilipino", reviewed: false },
+  ko: { native: "한국어", english: "Korean", short: "한", voice: "ko-KR", dir: "ltr", group: "world", script: "hangul", also: "hangul hangugeo", reviewed: false },
+  "zh-Hant": { native: "繁體中文", english: "Chinese (Traditional)", short: "繁", voice: "zh-TW", dir: "ltr", group: "world", script: "han", also: "taiwan hong kong mandarin", reviewed: false },
+  mn: { native: "Монгол", english: "Mongolian", short: "МН", voice: "mn-MN", dir: "ltr", group: "world", script: "cyrillic", reviewed: false },
+  kk: { native: "Қазақ тілі", english: "Kazakh", short: "ҚА", voice: "kk-KZ", dir: "ltr", group: "world", script: "cyrillic", also: "qazaq", reviewed: false },
+  uz: { native: "Oʻzbekcha", english: "Uzbek", short: "UZ", voice: "uz-UZ", dir: "ltr", group: "world", script: "latin", also: "ozbek ozbekcha", reviewed: false },
+  az: { native: "Azərbaycanca", english: "Azerbaijani", short: "AZ", voice: "az-AZ", dir: "ltr", group: "world", script: "latin", also: "azeri", reviewed: false },
+  ka: { native: "ქართული", english: "Georgian", short: "ქა", voice: "ka-GE", dir: "ltr", group: "world", script: "georgian", also: "kartuli", reviewed: false },
+  hy: { native: "Հայերեն", english: "Armenian", short: "ՀԱ", voice: "hy-AM", dir: "ltr", group: "world", script: "armenian", also: "hayeren", reviewed: false },
+  am: { native: "አማርኛ", english: "Amharic", short: "አማ", voice: "am-ET", dir: "ltr", group: "world", script: "ethiopic", also: "ethiopian", reviewed: false },
+  sw: { native: "Kiswahili", english: "Swahili", short: "SW", voice: "sw-KE", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  ha: { native: "Hausa", english: "Hausa", short: "HA", voice: "ha-NG", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  yo: { native: "Yorùbá", english: "Yoruba", short: "YO", voice: "yo-NG", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  ig: { native: "Igbo", english: "Igbo", short: "IG", voice: "ig-NG", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  zu: { native: "isiZulu", english: "Zulu", short: "ZU", voice: "zu-ZA", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  af: { native: "Afrikaans", english: "Afrikaans", short: "AF", voice: "af-ZA", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  so: { native: "Soomaali", english: "Somali", short: "SO", voice: "so-SO", dir: "ltr", group: "world", script: "latin", reviewed: false },
+  si: { native: "සිංහල", english: "Sinhala", short: "සි", voice: "si-LK", dir: "ltr", group: "world", script: "sinhala", also: "sinhalese", reviewed: false },
 };
 
 /** The script regex for each non-English language (validate uses it to catch a string in the wrong script). */
@@ -171,6 +228,43 @@ export const UI_EN = {
   noLanguage: "No language matches that.",
   machineNote: "Translated by computer. A native speaker has not checked it yet.",
   didYouKnow: "Did you know?",
+  // State pages
+  allStates: "All states",
+  districtBorders: "White lines are district borders.",
+  districts: "Districts",
+  officialLanguages: "Official languages",
+  exploreDistricts: "Explore Districts",
+  puzzle: "Puzzle",
+  neighbours: "Neighbours",
+  noNeighbours: "No land neighbours in India — only the sea!",
+  famousPlaces: "Famous places",
+  mapOf: "Map of {name}",
+  showLess: "Show less",
+  showMoreN: "Show {n} more",
+  // Home page
+  heroHello: "Hi! I'm Gaju. Ready to explore India and the world?",
+  heroBack: "Welcome back! Where shall we go today?",
+  heroText: "Travel across India and the world — discover places, cultures and food, play games and fill your passport.",
+  exploreTheWorld: "Explore the world",
+  globeLabel: "Spinning globe. Tap a country to visit it",
+  globeHelp: "Drag to spin, pinch or use plus and minus to zoom, arrow keys to turn, Enter to pick the country in the middle.",
+  // Screen-reader labels
+  goBack: "Go back",
+  readTitle: "Read: {title}",
+  readThisOut: "Read this out",
+  starsOf: "{n} of {max} stars",
+  mainNav: "Main menu",
+  searchStates: "Search states",
+  searchCountries: "Search countries",
+  searchDistricts: "Search districts",
+  listenAgain: "Listen again",
+  prevDistrict: "Previous district",
+  nextDistrict: "Next district",
+  indiaMapLabel: "Map of India's states and Union Territories",
+  worldGlobeLabel: "Globe of the world",
+  worldMapLabel: "World map of countries",
+  countryGlobe: "Globe showing where {name} is",
+  readQuestion: "Read the question",
 };
 
 export type UIKey = keyof typeof UI_EN;
@@ -210,9 +304,19 @@ export type Pack = {
   terms: { state: string; ut: string; regions: Record<Region, string> };
   /** Android home-screen widget text (the widget's name is ui.placeOfDay). */
   widget: { description: string; map: string };
+  /** Live quiz and weekly quiz text, including the host's setup screens (src/lib/live/liveText.ts). */
+  live: Record<LiveKey, string>;
   /** UI keys that are rightly the same word as the English (Latin-script languages only, e.g. German "Quiz"). */
   sameAsEnglish?: string[];
+  /**
+   * Country names (world-index id -> name) and the names of India's official languages (English name ->
+   * name), CLDR data from Intl.DisplayNames written by `npm run build:names` to src/data/i18n-names/<code>.json
+   * and loaded with the pack. Missing entries stay English.
+   */
+  names?: NamesPack;
 };
+
+export type NamesPack = { countries: Record<string, string>; languages: Record<string, string> };
 
 type RawState = { id: string; name: string; type: string; capital: string; region: Region; facts: string[]; ta?: Names };
 const RAW = (statesJson as { states: RawState[] }).states;
@@ -237,6 +341,7 @@ export const EN_PACK: Pack = {
     description: "A new state or Union Territory of India every day, with its map and a fun fact. Works offline.",
     map: "Map of India with today's place coloured in",
   },
+  live: LIVE_EN,
 };
 
 // ---------- Loaded packs ----------
@@ -269,6 +374,11 @@ export function t(lang: Lang, key: UIKey, vars: Record<string, string | number> 
   const s = packOf(lang).ui[key] || UI_EN[key];
   return s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
 }
+
+/** A country's name in a language (CLDR), or null when that language has none loaded. */
+export const countryIn = (id: string, lang: Lang): string | null => (lang === "en" ? null : (packOf(lang).names?.countries[id] ?? null));
+/** One of India's official languages (English name, e.g. "Telugu") in a language; English when unknown. */
+export const languageNameIn = (english: string, lang: Lang) => (lang === "en" ? english : (packOf(lang).names?.languages[english] ?? english));
 
 /** Spoken when the child switches language (only if the device has a voice for it). */
 export const helloIn = (lang: Lang) => packOf(lang).hello;

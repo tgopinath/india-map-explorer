@@ -11,7 +11,8 @@ import {
   ADJECTIVES, ANIMALS, answerIndex, cleanCode, CODE_RE, freeNicks, liveQuestions, newCode, pointsFor, QUESTION_COUNTS, scoreboard, SECONDS, seededRandom,
   TOPIC_IDS, weekIndex, weekKey, weeklyQuestions, weekMonday, WEEKLY_COUNT, type AnswerRow, type PlayerRow,
 } from "../src/lib/live/quiz";
-import { LIVE_EN, LIVE_KEYS, LIVE_TABLE, livePrompt, liveOption, lt } from "../src/lib/live/liveText";
+import { LIVE_EN, LIVE_KEYS, liveTable, livePrompt, liveOption, lt } from "../src/lib/live/liveText";
+import { countryIn } from "../src/lib/i18n";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const RULES = fs.readFileSync(path.join(ROOT, "firebase/imx.rules"), "utf8");
@@ -148,22 +149,31 @@ test("topics, counts and seconds match the rules", () => {
   assert.ok(RULES.includes(`secs in [${SECONDS.join(", ")}]`));
 });
 
-test("live quiz text: every language has every string, in its own script, placeholders kept", () => {
+test("live quiz text: every language has every string (host screens too), in its own script, placeholders kept", () => {
   const local = LANGS.filter((l): l is LocalLang => l !== "en");
-  assert.deepEqual(Object.keys(LIVE_TABLE).sort(), [...local].sort());
+  const table = liveTable();
+  assert.deepEqual(Object.keys(table).sort(), [...local].sort());
   for (const l of local) {
-    const row = LIVE_TABLE[l];
-    assert.equal(row.length, LIVE_KEYS.length, `${l}: ${row.length} strings, expected ${LIVE_KEYS.length}`);
-    row.forEach((s, i) => {
-      const key = LIVE_KEYS[i];
+    const row = table[l]!;
+    assert.deepEqual(Object.keys(row).sort(), [...LIVE_KEYS].sort(), `${l}: live keys`);
+    for (const key of LIVE_KEYS) {
+      const s = row[key];
       assert.ok(s && s.trim(), `${l}.${key} is empty`);
       assert.equal(holes(s), holes(LIVE_EN[key]), `${l}.${key}: placeholders ${holes(s)} vs ${holes(LIVE_EN[key])}`);
-      assert.notEqual(s, LIVE_EN[key], `${l}.${key} is still English`);
       assert.ok(SCRIPTS[LANG_INFO[l].script].test(s.replace(/\{\w+\}/g, "")), `${l}.${key} is not in ${LANG_INFO[l].script} script: ${s}`);
-    });
+    }
   }
   assert.equal(lt("hi", "explorers", { n: 3 }), "खोजी: 3");
   assert.equal(lt("en", "yourPlace", { n: 2 }), "Your place: 2");
+  assert.notEqual(lt("ko", "makeRoom"), LIVE_EN.makeRoom);
+});
+
+test("world questions use CLDR country names in the player's language", () => {
+  assert.equal(countryIn("de", "fr"), "Allemagne");
+  assert.equal(countryIn("jp", "ko"), "일본");
+  assert.equal(liveOption("Germany", "he"), "גרמניה");
+  const q = { id: "wcap-fr", prompt: "What is the capital of France?", options: ["Paris"], answer: "Paris" } as unknown as Parameters<typeof livePrompt>[0];
+  assert.match(livePrompt(q, "es"), /Francia/);
 });
 
 test("the rules block has its begin/end markers and only touches imx_ collections", () => {

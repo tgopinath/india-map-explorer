@@ -1,0 +1,33 @@
+{
+ "countries": {
+  "ag": "Antigua na Barbuda",
+  "bm": "Bemuda",
+  "cf": "Central African Republik",
+  "ck": "Agwaetiti Cook",
+  "cr": "Kosta Rika",
+  "cw": "Kurakao",
+  "do": "Dominican Republik",
+  "tf": "Ụmụ ngalaba Frenchi Southern",
+  "hm": "Agwaetiti Heard na Agwaetiti McDonald",
+  "jm": "Jamaika",
+  "ly": "Libia",
+  "mv": "Maldivesa",
+  "mh": "Agwaetiti Marshall",
+  "mp": "Agwaetiti Northern Mariana",
+  "ng": "Naịjịrịa",
+  "nf": "Agwaetiti Norfolk",
+  "ps": "Mpaghara ndị Palestine",
+  "pn": "Agwaetiti Pitcairn",
+  "cg": "Congo",
+  "sb": "Agwaetiti Solomon",
+  "tt": "Trinidad na Tobago"
+ },
+ "languages": {
+  "Assamese": "Asụsụ Asamisị",
+  "English": "Bekee",
+  "Marathi": "Asụsụ Marathi",
+  "Meitei (Manipuri)": "Asụsụ Manipuri",
+  "Odia": "Ọdịa",
+  "Sanskrit": "Asụsụ Sanskrit"
+ }
+}

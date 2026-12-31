@@ -14,6 +14,7 @@ import {
 import { PEAKS, RANGES, RIVERS, SITES } from "../src/lib/thematic";
 import { BOOKS } from "../src/data/books";
 import "../src/lib/i18n-all";
+import { namesFor, NAMES_DIR } from "./build-names";
 import { EN_PACK, LANGS, localOption, packOf, placeNames, placeTable, PROMPT_KEYS, promptIn, SCRIPT, type LocalLang } from "../src/lib/i18n";
 import { factIndexOfDay, placeOfDay, validDay } from "../src/lib/today";
 import { buildGolden, buildWidgetData, serialise } from "./widget-data";
@@ -186,6 +187,12 @@ for (const lang of LOCAL) {
     // District names are only translated for Tamil Nadu (Tamil), so other languages keep them in English.
     check(inScript(t, lang, key === "whereDistrict"), `prompt ${lang}.${key}: not in ${lang} script: ${t}`);
   }
+}
+// CLDR country and language names (src/data/i18n-names) match what npm run build:names writes now.
+for (const lang of LOCAL) {
+  const want = JSON.stringify(namesFor(lang), null, 1) + "\n";
+  const file = path.join(NAMES_DIR, `${lang}.json`);
+  check(fs.existsSync(file) && fs.readFileSync(file, "utf8") === want, `names ${lang}: src/data/i18n-names/${lang}.json is out of date (npm run build:names)`);
 }
 // Tamil state names are also in states.json (district pages use them); the Tamil pack must agree.
 for (const s of STATES) if (s.ta) check(packOf("ta").places[s.id]?.name === s.ta.name, `ta ${s.id}: pack name differs from states.json`);
