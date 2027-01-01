@@ -30,6 +30,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* <html lang dir> for the saved app language before first paint (right-to-left for Urdu, Kashmiri, Sindhi, Arabic) */}
         <script dangerouslySetInnerHTML={{ __html: langBootScript() }} />
         <link rel="stylesheet" href="/bt-emoji/bt-emoji.css" />
+        {/* Shared language dictionaries (public/lang); data-wait: text changes only after hydration. The app's own picker opens it. */}
+        <script defer src="/lang/lang.js?v=a4e4b60e" data-slot="#bt-none" data-wait="1" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- the kit is a static file shared with non-Next apps */}
         <link rel="stylesheet" href="/m3/kolam-m3.css" />
         {/* eslint-disable-next-line @next/next/no-css-tags -- iOS app mode (Apple HIG), shared Kolam iOS kit in public/ios */}

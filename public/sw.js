@@ -2,7 +2,7 @@
 // Pages: network first, saved copy when offline. Next.js static files and map data: cache first.
 // Wikimedia photos: cached the first time they are seen. "Save for offline" in Parent Corner
 // sends a list of pages; each page and the script/style files it uses are stored.
-const VERSION = "v1"; // language packs are /_next/static chunks and fonts are /fonts/*.woff2: both cache first
+const VERSION = "v2"; // language packs are /_next/static chunks and fonts are /fonts/*.woff2: both cache first
 const PAGES = "mx-pages-" + VERSION, STATIC = "mx-static-" + VERSION, PHOTOS = "mx-photos-v1";
 const CORE = ["/", "/explore", "/world", "/states", "/districts", "/puzzle", "/games", "/quiz", "/progress", "/landmarks", "/cultures", "/books", "/today", "/data/india.topo.json", "/data/world.topo.json"];
 
@@ -15,7 +15,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("mx-") && !keep.includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-const isStatic = (u) => u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/data/") || u.pathname.startsWith("/fonts/") || u.pathname.startsWith("/m3/") || u.pathname.startsWith("/ios/") || /\.(svg|ico|woff2?)$/.test(u.pathname);
+const isStatic = (u) => u.pathname.startsWith("/_next/static/") || u.pathname.startsWith("/data/") || u.pathname.startsWith("/lang/") || u.pathname.startsWith("/fonts/") || u.pathname.startsWith("/m3/") || u.pathname.startsWith("/ios/") || /\.(svg|ico|woff2?)$/.test(u.pathname);
 
 async function cacheFirst(cacheName, req) {
   const c = await caches.open(cacheName);

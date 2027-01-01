@@ -13,6 +13,7 @@ import { announceTap, hasVoice, speak, stopSpeaking } from "@/lib/speech";
 import { helloIn, htmlAttrs, LANG_INFO, t, type Lang, type UIKey } from "@/lib/i18n";
 import { ensurePack } from "@/lib/i18n-load";
 import { LanguagePicker } from "./LanguagePicker";
+import { followSharedLang, setAppLang } from "@/lib/btLang";
 import { Mascot } from "./Mascot";
 
 type NavItem = { href: string; label: UIKey; short?: UIKey; icon: typeof Home };
@@ -66,7 +67,7 @@ const m3Title = (path: string, lang: Lang = "en") => {
 
 /** Switch the app language and say hello in it (or explain that the device has no voice for it). */
 async function chooseLang(next: Lang) {
-  actions.setVoiceLang(next);
+  setAppLang(next);
   await ensurePack(next);
   if (next === "en" || hasVoice(next)) speak(helloIn(next), { force: true, lang: next });
   else speak(`This device has no ${LANG_INFO[next].english} voice, so I will keep speaking English.`, { force: true });
@@ -136,6 +137,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => followSharedLang(), []);
   useEffect(() => startSync(), []);
   useEffect(() => startBaniantree(), []);
   useEffect(() => registerOffline(), []);
